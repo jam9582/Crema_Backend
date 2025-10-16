@@ -7,3 +7,12 @@ app:
     same-site: ${COOKIE_SAMESITE:None}  # HTTPS 환경에서 None 사용
     secure: ${COOKIE_SECURE:true}
     http-only: ${COOKIE_HTTPONLY:true}
+
+spring:
+  cloud:
+    gcp:
+      project-id: "${GCP_PROJECT_ID}"
+      storage:
+        bucket-name: "${GCS_BUCKET_NAME}"
+      credentials:
+        location: "file:${GCP_CREDENTIALS_JSON_PATH}"

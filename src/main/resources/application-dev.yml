@@ -5,3 +5,12 @@ app:
   cookie:
     domain: ${COOKIE_DOMAIN:.coffeechat.kro.kr}  # .coffeechat.kro.kr로 설정하여 모든 서브도메인에서 쿠키 공유
     same-site: ${COOKIE_SAMESITE:None}  # HTTPS 환경에서 cross-site 요청을 위해 None으로 변경
+
+spring:
+  cloud:
+    gcp:
+      project-id: "${GCP_PROJECT_ID}"
+      storage:
+        bucket-name: "${GCS_BUCKET_NAME}"
+      credentials:
+        location: "file:${GCP_CREDENTIALS_JSON_PATH}"

@@ -7,10 +7,11 @@ app:
     same-site: ${COOKIE_SAMESITE:Lax}
 
 spring:
-  cloud:
-    gcp:
-      credentials:
-        location: "${GCP_CREDENTIALS_JSON_PATH}"
+  autoconfigure:
+    exclude:
+      - com.google.cloud.spring.autoconfigure.core.GcpContextAutoConfiguration
+      - com.google.cloud.spring.autoconfigure.storage.GcpStorageAutoConfiguration
+      - com.google.cloud.spring.autoconfigure.secretmanager.GcpSecretManagerAutoConfiguration
   # init.sql 자동 실행 설정 (로컬 전용)
   sql:
     init:
