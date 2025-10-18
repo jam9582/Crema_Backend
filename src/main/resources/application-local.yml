@@ -15,7 +15,7 @@ spring:
   # init.sql 자동 실행 설정 (로컬 전용)
   sql:
     init:
-      mode: always
+      mode: always  # 앱 시작 시마다 init.sql 실행
       data-locations: classpath:init.sql
       continue-on-error: true
   jpa:
