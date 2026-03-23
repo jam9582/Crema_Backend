@@ -7,7 +7,7 @@
 | # | 카테고리 | 항목 | 우선순위 | 상태 |
 |---|---------|------|---------|------|
 | 1 | 응답 통일 | Response / ApiResponse 이중 래퍼 통합 | HIGH | ✅ 완료 |
-| 2 | 인증 중복 | 컨트롤러 인증 체크 중복 제거 (30+ 곳) | HIGH | ⬜ 대기 |
+| 2 | 인증 중복 | 컨트롤러 인증 체크 중복 제거 (30+ 곳) | HIGH | ✅ 완료 |
 | 3 | 코드 중복 | 날짜/시간 변환 유틸리티 클래스 추출 | HIGH | ⬜ 대기 |
 | 4 | 코드 중복 | ChatTopic 조회/생성 패턴 공통 메서드 추출 | HIGH | ⬜ 대기 |
 | 5 | 코드 중복 | 예약 매핑 로직 중복 제거 (GuideMeService) | HIGH | ⬜ 대기 |
@@ -115,3 +115,13 @@
   - `ReviewController.java` (2개 엔드포인트)
 - `ApiResponse`에 `onSuccess(String message, T result)` 편의 메서드 추가
 - JSON 응답 필드가 `data` → `result`로 변경됨 (프론트엔드 수정 필요)
+
+### #2 컨트롤러 인증 체크 중복 제거 (2026-03-23)
+- `@LoginMemberId` 커스텀 어노테이션 + `LoginMemberIdResolver` 생성
+- `WebMvcConfig`에 리졸버 등록
+- 9개 컨트롤러에서 40곳의 `if(userDetails == null) throw` 패턴 제거:
+  - GuideController, GuideMeController, ReservationController, ReviewController
+  - VideoCallController, VideoCallFileController, AuthController
+  - MemberController, MemberCoffeeChatController
+- `@AuthenticationPrincipal` + null 체크 3줄 → `@LoginMemberId String memberId` 1줄로 축소
+- VideoCallController의 `RuntimeException` → `BaseException` 변경 (보안 개선 포함)

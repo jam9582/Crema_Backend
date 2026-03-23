@@ -1,8 +1,7 @@
 package coffeandcommit.crema.global.auth.controller;
 
+import coffeandcommit.crema.global.auth.annotation.LoginMemberId;
 import coffeandcommit.crema.global.auth.service.AuthService;
-import coffeandcommit.crema.global.common.exception.BaseException;
-import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
 import coffeandcommit.crema.global.common.exception.response.ApiResponse;
 import coffeandcommit.crema.global.common.exception.code.SuccessStatus;
 import io.swagger.v3.oas.annotations.Operation;
@@ -12,8 +11,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 @Slf4j
@@ -29,14 +26,7 @@ public class AuthController {
     @SecurityRequirement(name = "JWT")
     @PostMapping("/logout")
     public ApiResponse<Void> logout(HttpServletRequest request, HttpServletResponse response,
-                                    @AuthenticationPrincipal UserDetails userDetails) {
-
-        // 인증되지 않은 사용자 체크
-        if (userDetails == null) {
-            throw new BaseException(ErrorStatus.UNAUTHORIZED);
-        }
-
-        String memberId = userDetails.getUsername(); // JWT에서 member ID 추출
+                                    @LoginMemberId String memberId) {
         authService.logout(request, response, memberId);
         return ApiResponse.onSuccess(SuccessStatus.OK, null);
     }

@@ -6,6 +6,8 @@ import coffeandcommit.crema.domain.videocall.dto.response.SharedFileResponse;
 import coffeandcommit.crema.domain.videocall.service.VideoCallFileService;
 import coffeandcommit.crema.global.common.exception.response.ApiResponse;
 import coffeandcommit.crema.global.common.exception.code.SuccessStatus;
+import coffeandcommit.crema.global.common.exception.BaseException;
+import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -18,8 +20,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.http.MediaType;
-import coffeandcommit.crema.global.common.exception.BaseException;
-import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
 
 @RestController
 @RequestMapping("/api/video-call")
@@ -46,9 +46,7 @@ public class VideoCallFileController {
             @AuthenticationPrincipal UserDetails userDetails) {
 
         log.info("공유 자료 목록 조회 요청 - 세션: {}, 사용자: {}", sessionId, userDetails.getUsername());
-
         SharedFileListResponse response = videoCallFileService.getSharedFiles(sessionId, userDetails);
-
         return ApiResponse.onSuccess(SuccessStatus.OK, response);
     }
 
@@ -72,15 +70,12 @@ public class VideoCallFileController {
             @Valid @RequestBody SharedFileUploadRequest request,
             @AuthenticationPrincipal UserDetails userDetails) {
 
-        // 인증 정보 검증
         if (userDetails == null) {
-            log.error("인증되지 않은 JSON 요청 - 세션: {}", sessionId);
             throw new BaseException(ErrorStatus.UNAUTHORIZED);
         }
 
         log.info("공유 자료 등록 요청 (JSON) - 세션: {}, 파일: {}, 사용자: {}",
                 sessionId, request.getFileName(), userDetails.getUsername());
-
         SharedFileResponse response = videoCallFileService.addSharedFile(sessionId, request, userDetails);
         return ApiResponse.onSuccess(SuccessStatus.CREATED, response);
     }
@@ -106,21 +101,16 @@ public class VideoCallFileController {
             @RequestParam("file") MultipartFile file,
             @AuthenticationPrincipal UserDetails userDetails) {
 
-        // 인증 정보 검증
         if (userDetails == null) {
-            log.error("인증되지 않은 파일 업로드 요청 - 세션: {}", sessionId);
             throw new BaseException(ErrorStatus.UNAUTHORIZED);
         }
 
-        // 파일 검증
         if (file.isEmpty()) {
-            log.error("업로드된 파일이 비어있습니다 - 세션: {}, 사용자: {}", sessionId, userDetails.getUsername());
             throw new BaseException(ErrorStatus.FILE_REQUIRED);
         }
 
         log.info("파일 업로드 및 공유 자료 등록 요청 - 세션: {}, 파일: {}, 사용자: {}",
                 sessionId, file.getOriginalFilename(), userDetails.getUsername());
-
         SharedFileResponse response = videoCallFileService.uploadAndAddSharedFile(sessionId, file, userDetails);
         return ApiResponse.onSuccess(SuccessStatus.CREATED, response);
     }
@@ -143,9 +133,7 @@ public class VideoCallFileController {
             @AuthenticationPrincipal UserDetails userDetails) {
 
         log.info("공유 자료 삭제 요청 - 세션: {}, 이미지키: {}, 사용자: {}", sessionId, imageKey, userDetails.getUsername());
-
         videoCallFileService.deleteSharedFile(sessionId, imageKey, userDetails);
-
         return ApiResponse.onSuccess(SuccessStatus.OK, null);
     }
 }

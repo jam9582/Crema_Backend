@@ -4,9 +4,8 @@ import coffeandcommit.crema.domain.globalTag.enums.JobNameType;
 import coffeandcommit.crema.domain.globalTag.enums.TopicNameType;
 import coffeandcommit.crema.domain.guide.dto.response.*;
 import coffeandcommit.crema.domain.guide.service.GuideService;
+import coffeandcommit.crema.global.auth.annotation.LoginMemberId;
 import coffeandcommit.crema.global.auth.service.CustomUserDetails;
-import coffeandcommit.crema.global.common.exception.BaseException;
-import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
 import coffeandcommit.crema.global.common.exception.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -38,13 +37,10 @@ public class GuideController {
     @GetMapping("/{guideId}/job-field")
     public ResponseEntity<ApiResponse<GuideJobFieldResponseDTO>> getGuideJobField(
             @PathVariable Long guideId,
-            @AuthenticationPrincipal CustomUserDetails userDetails
-            ) {
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         String loginMemberId = (userDetails != null) ? userDetails.getMemberId() : null;
-
         GuideJobFieldResponseDTO result = guideService.getGuideJobField(guideId, loginMemberId);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("가이드 직무분야 조회 성공", result));
     }
 
@@ -55,9 +51,7 @@ public class GuideController {
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         String loginMemberId = (userDetails != null) ? userDetails.getMemberId() : null;
-
         List<GuideChatTopicResponseDTO> result = guideService.getGuideChatTopics(guideId, loginMemberId);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("가이드 챗 주제 조회 성공", result));
     }
 
@@ -68,9 +62,7 @@ public class GuideController {
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         String loginMemberId = (userDetails != null) ? userDetails.getMemberId() : null;
-
         List<GuideHashTagResponseDTO> result = guideService.getGuideHashTags(guideId, loginMemberId);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("가이드 해시태그 조회 성공", result));
     }
 
@@ -81,9 +73,7 @@ public class GuideController {
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         String loginMemberId = (userDetails != null) ? userDetails.getMemberId() : null;
-
         GuideScheduleResponseDTO result = guideService.getGuideSchedules(guideId, loginMemberId);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("가이드 스케줄 조회 성공", result));
     }
 
@@ -94,9 +84,7 @@ public class GuideController {
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         String loginMemberId = (userDetails != null) ? userDetails.getMemberId() : null;
-
         GuideExperienceDetailResponseDTO result = guideService.getGuideExperienceDetails(guideId, loginMemberId);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("가이드 경험 소주제 조회 성공", result));
     }
 
@@ -107,9 +95,7 @@ public class GuideController {
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         String loginMemberId = (userDetails != null) ? userDetails.getMemberId() : null;
-
         GuideExperienceResponseDTO result = guideService.getGuideExperiences(guideId, loginMemberId);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("가이드 경험 목록 조회 성공", result));
     }
 
@@ -120,80 +106,50 @@ public class GuideController {
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         String loginMemberId = (userDetails != null) ? userDetails.getMemberId() : null;
-
         GuideCoffeeChatResponseDTO result = guideService.getGuideCoffeeChat(guideId, loginMemberId);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("가이드 커피챗 조회 성공", result));
     }
 
     @Operation(summary = "이번주 커피챗 조회", description = "특정 가이드의 이번주 커피챗을 조회합니다.")
     @GetMapping("/{guideId}/coffeechats/this-week")
     public ResponseEntity<ApiResponse<Page<GuideThisWeekCoffeeChatResponseDTO>>> getThisWeekCoffeeChats(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @LoginMemberId String loginMemberId,
             @PathVariable Long guideId,
             Pageable pageable) {
 
-        if (userDetails == null) {
-            throw new BaseException(ErrorStatus.UNAUTHORIZED);
-        }
-
-        String loginMemberId = userDetails.getMemberId();
-
         Page<GuideThisWeekCoffeeChatResponseDTO> result = guideService.getThisWeekCoffeeChats(guideId, loginMemberId, pageable);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("이번주 커피챗 조회 성공", result));
     }
 
     @Operation(summary = "가이드 커피챗 통계 조회", description = "특정 가이드의 커피챗 통계를 조회합니다.")
     @GetMapping("/{guideId}/coffeechat-stats")
     public ResponseEntity<ApiResponse<CoffeeChatStatsResponseDTO>> getCoffeeChatStats(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @LoginMemberId String loginMemberId,
             @PathVariable Long guideId) {
 
-        if (userDetails == null) {
-            throw new BaseException(ErrorStatus.UNAUTHORIZED);
-        }
-
-        String loginMemberId = userDetails.getMemberId();
-
         CoffeeChatStatsResponseDTO result = guideService.getCoffeeChatStats(guideId, loginMemberId);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("가이드 커피챗 통계 조회 성공", result));
     }
 
     @Operation(summary = "가이드 경험 평가 조회", description = "특정 가이드의 경험 평가를 조회합니다.")
     @GetMapping("/{guideId}/experience-evaluations")
     public ResponseEntity<ApiResponse<List<GuideExperienceEvaluationResponseDTO>>> getGuideExperienceEvaluations(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @LoginMemberId String loginMemberId,
             @PathVariable Long guideId) {
-
-        if (userDetails == null) {
-            throw new BaseException(ErrorStatus.UNAUTHORIZED);
-        }
-
-        String loginMemberId = userDetails.getMemberId();
 
         List<GuideExperienceEvaluationResponseDTO> result =
                 guideService.getGuideExperienceEvaluations(guideId, loginMemberId);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("가이드 경험 평가 조회 성공", result));
     }
 
     @Operation(summary = "가이드 리뷰 조회", description = "특정 가이드의 리뷰를 조회합니다.")
     @GetMapping("/{guideId}/reviews")
     public ResponseEntity<ApiResponse<Page<GuideReviewResponseDTO>>> getGuideReviews(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @LoginMemberId String loginMemberId,
             @PathVariable Long guideId,
             Pageable pageable) {
 
-        if (userDetails == null) {
-            throw new BaseException(ErrorStatus.UNAUTHORIZED);
-        }
-
-        String loginMemberId = userDetails.getMemberId();
-
         Page<GuideReviewResponseDTO> result = guideService.getGuideReviews(guideId, loginMemberId, pageable);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("가이드 리뷰 조회 성공", result));
     }
 
@@ -201,16 +157,9 @@ public class GuideController {
     @GetMapping("/{guideId}/profile")
     public ResponseEntity<ApiResponse<GuideProfileResponseDTO>> getGuideProfile(
             @PathVariable Long guideId,
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
-
-        if (userDetails == null) {
-            throw new BaseException(ErrorStatus.UNAUTHORIZED);
-        }
-
-        String loginMemberId = userDetails.getMemberId();
+            @LoginMemberId String loginMemberId) {
 
         GuideProfileResponseDTO result = guideService.getGuideProfile(guideId, loginMemberId);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("가이드 프로필 조회 성공", result));
     }
 
@@ -223,21 +172,11 @@ public class GuideController {
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
             @RequestParam(defaultValue = "latest") @Pattern(regexp = "latest|popular") String sort,
-            @AuthenticationPrincipal CustomUserDetails userDetails
-    ) {
+            @LoginMemberId String loginMemberId) {
 
-        if (userDetails == null) {
-            throw new BaseException(ErrorStatus.UNAUTHORIZED);
-        }
-
-        String loginMemberId = userDetails.getMemberId();
-
-        // Pageable은 sort 기준 상관없이 페이지네이션 정보만 넘김
         Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "modifiedAt"));
-
         Page<GuideListResponseDTO> guides =
                 guideService.getGuides(jobNames, chatTopicNames, keyword, pageable, loginMemberId, sort);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("가이드 목록 조회 성공", guides));
     }
 

@@ -6,6 +6,7 @@ import coffeandcommit.crema.domain.member.dto.response.MemberChatTopicResponse;
 import coffeandcommit.crema.domain.member.dto.response.MemberJobFieldResponse;
 import coffeandcommit.crema.domain.member.dto.response.MemberCoffeeChatResponse;
 import coffeandcommit.crema.domain.member.service.MemberCoffeeChatService;
+import coffeandcommit.crema.global.auth.annotation.LoginMemberId;
 import coffeandcommit.crema.global.common.exception.response.ApiResponse;
 import coffeandcommit.crema.global.common.exception.code.SuccessStatus;
 import io.swagger.v3.oas.annotations.Operation;
@@ -14,8 +15,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -36,11 +35,9 @@ public class MemberCoffeeChatController {
     @PutMapping("/interests/topics")
     public ApiResponse<List<MemberChatTopicResponse>> registerChatTopics(
             @Valid @RequestBody MemberChatTopicRequest request,
-            @AuthenticationPrincipal UserDetails userDetails) {
+            @LoginMemberId String memberId) {
 
-        String memberId = userDetails.getUsername();
         List<MemberChatTopicResponse> result = memberCoffeeChatService.registerChatTopics(memberId, request);
-
         log.info("Chat topics updated by member: {}", memberId);
         return ApiResponse.onSuccess(SuccessStatus.OK, result);
     }
@@ -48,12 +45,8 @@ public class MemberCoffeeChatController {
     @Operation(summary = "관심 커피챗 주제 조회", description = "멤버의 관심 커피챗 주제를 조회합니다.")
     @SecurityRequirement(name = "JWT")
     @GetMapping("/interests/topics")
-    public ApiResponse<List<MemberChatTopicResponse>> getChatTopics(
-            @AuthenticationPrincipal UserDetails userDetails) {
-
-        String memberId = userDetails.getUsername();
+    public ApiResponse<List<MemberChatTopicResponse>> getChatTopics(@LoginMemberId String memberId) {
         List<MemberChatTopicResponse> result = memberCoffeeChatService.getChatTopics(memberId);
-
         return ApiResponse.onSuccess(SuccessStatus.OK, result);
     }
 
@@ -64,11 +57,9 @@ public class MemberCoffeeChatController {
     @PutMapping("/interests/fields")
     public ApiResponse<MemberJobFieldResponse> registerJobField(
             @Valid @RequestBody MemberJobFieldRequest request,
-            @AuthenticationPrincipal UserDetails userDetails) {
+            @LoginMemberId String memberId) {
 
-        String memberId = userDetails.getUsername();
         MemberJobFieldResponse result = memberCoffeeChatService.registerJobField(memberId, request);
-
         log.info("Job field updated by member: {}", memberId);
         return ApiResponse.onSuccess(SuccessStatus.OK, result);
     }
@@ -76,12 +67,8 @@ public class MemberCoffeeChatController {
     @Operation(summary = "관심 커피챗 분야 조회", description = "멤버의 관심 커피챗 분야를 조회합니다.")
     @SecurityRequirement(name = "JWT")
     @GetMapping("/interests/fields")
-    public ApiResponse<MemberJobFieldResponse> getJobField(
-            @AuthenticationPrincipal UserDetails userDetails) {
-
-        String memberId = userDetails.getUsername();
+    public ApiResponse<MemberJobFieldResponse> getJobField(@LoginMemberId String memberId) {
         MemberJobFieldResponse result = memberCoffeeChatService.getJobField(memberId);
-
         return ApiResponse.onSuccess(SuccessStatus.OK, result);
     }
 
@@ -90,60 +77,40 @@ public class MemberCoffeeChatController {
     @Operation(summary = "대기중 커피챗 조회", description = "멤버의 대기중(PENDING) 상태 커피챗을 조회합니다.")
     @SecurityRequirement(name = "JWT")
     @GetMapping("/reservations/pending")
-    public ApiResponse<List<MemberCoffeeChatResponse>> getPendingReservations(
-            @AuthenticationPrincipal UserDetails userDetails) {
-
-        String memberId = userDetails.getUsername();
+    public ApiResponse<List<MemberCoffeeChatResponse>> getPendingReservations(@LoginMemberId String memberId) {
         List<MemberCoffeeChatResponse> result = memberCoffeeChatService.getPendingReservations(memberId);
-
         return ApiResponse.onSuccess(SuccessStatus.OK, result);
     }
 
     @Operation(summary = "확정된 커피챗 조회", description = "멤버의 확정된(CONFIRMED) 상태 커피챗을 조회합니다.")
     @SecurityRequirement(name = "JWT")
     @GetMapping("/reservations/confirmed")
-    public ApiResponse<List<MemberCoffeeChatResponse>> getConfirmedReservations(
-            @AuthenticationPrincipal UserDetails userDetails) {
-
-        String memberId = userDetails.getUsername();
+    public ApiResponse<List<MemberCoffeeChatResponse>> getConfirmedReservations(@LoginMemberId String memberId) {
         List<MemberCoffeeChatResponse> result = memberCoffeeChatService.getConfirmedReservations(memberId);
-
         return ApiResponse.onSuccess(SuccessStatus.OK, result);
     }
 
     @Operation(summary = "완료된 커피챗 조회", description = "멤버의 완료된(COMPLETED) 상태 커피챗을 조회합니다.")
     @SecurityRequirement(name = "JWT")
     @GetMapping("/reservations/completed")
-    public ApiResponse<List<MemberCoffeeChatResponse>> getCompletedReservations(
-            @AuthenticationPrincipal UserDetails userDetails) {
-
-        String memberId = userDetails.getUsername();
+    public ApiResponse<List<MemberCoffeeChatResponse>> getCompletedReservations(@LoginMemberId String memberId) {
         List<MemberCoffeeChatResponse> result = memberCoffeeChatService.getCompletedReservations(memberId);
-
         return ApiResponse.onSuccess(SuccessStatus.OK, result);
     }
 
     @Operation(summary = "취소된 커피챗 조회", description = "멤버의 취소된(CANCELLED) 상태 커피챗을 조회합니다.")
     @SecurityRequirement(name = "JWT")
     @GetMapping("/reservations/cancelled")
-    public ApiResponse<List<MemberCoffeeChatResponse>> getCancelledReservations(
-            @AuthenticationPrincipal UserDetails userDetails) {
-
-        String memberId = userDetails.getUsername();
+    public ApiResponse<List<MemberCoffeeChatResponse>> getCancelledReservations(@LoginMemberId String memberId) {
         List<MemberCoffeeChatResponse> result = memberCoffeeChatService.getCancelledReservations(memberId);
-
         return ApiResponse.onSuccess(SuccessStatus.OK, result);
     }
 
     @Operation(summary = "전체 커피챗 조회", description = "멤버의 모든 상태 커피챗을 조회합니다.")
     @SecurityRequirement(name = "JWT")
     @GetMapping("/reservations/all")
-    public ApiResponse<List<MemberCoffeeChatResponse>> getAllReservations(
-            @AuthenticationPrincipal UserDetails userDetails) {
-
-        String memberId = userDetails.getUsername();
+    public ApiResponse<List<MemberCoffeeChatResponse>> getAllReservations(@LoginMemberId String memberId) {
         List<MemberCoffeeChatResponse> result = memberCoffeeChatService.getAllReservations(memberId);
-
         return ApiResponse.onSuccess(SuccessStatus.OK, result);
     }
 }

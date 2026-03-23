@@ -4,9 +4,7 @@ import coffeandcommit.crema.domain.reservation.dto.request.ReservationDecisionRe
 import coffeandcommit.crema.domain.reservation.dto.request.ReservationRequestDTO;
 import coffeandcommit.crema.domain.reservation.dto.response.*;
 import coffeandcommit.crema.domain.reservation.service.ReservationService;
-import coffeandcommit.crema.global.auth.service.CustomUserDetails;
-import coffeandcommit.crema.global.common.exception.BaseException;
-import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
+import coffeandcommit.crema.global.auth.annotation.LoginMemberId;
 import coffeandcommit.crema.global.common.exception.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,7 +14,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -34,36 +31,22 @@ public class ReservationController {
     @Operation(summary = "커피챗 예약 신청", description = "커피챗 예약을 신청합니다.")
     @PostMapping(consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
     public ResponseEntity<ApiResponse<ReservationResponseDTO>> createReservation(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @LoginMemberId String loginMemberId,
             @Valid @RequestPart("reservation") ReservationRequestDTO reservationRequestDTO,
             @RequestPart(value = "files", required = false) List<MultipartFile> files) {
 
-        if(userDetails == null){
-            throw new BaseException(ErrorStatus.UNAUTHORIZED);
-        }
-
-        String loginMemberId = userDetails.getMemberId();
-
         ReservationResponseDTO result = reservationService.createReservation(loginMemberId, reservationRequestDTO, files);
-
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.onSuccess("커피챗 예약 신청 성공", result));
     }
 
     @Operation(summary = "커피챗 예약 승인/거절", description = "커피챗 예약을 승인 또는 거절합니다.")
     @PatchMapping("/{reservationId}")
     public ResponseEntity<ApiResponse<ReservationDecisionResponseDTO>> decideReservation(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @LoginMemberId String loginMemberId,
             @PathVariable Long reservationId,
             @Valid @RequestBody ReservationDecisionRequestDTO reservationDecisionRequestDTO) {
 
-        if(userDetails == null){
-            throw new BaseException(ErrorStatus.UNAUTHORIZED);
-        }
-
-        String loginMemberId = userDetails.getMemberId();
-
         ReservationDecisionResponseDTO result = reservationService.decideReservation(loginMemberId, reservationId, reservationDecisionRequestDTO);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("커피챗 예약 승인/거절 성공", result));
     }
 
@@ -71,16 +54,9 @@ public class ReservationController {
     @GetMapping("/apply/{guideId}")
     public ResponseEntity<ApiResponse<ReservationApplyResponseDTO>> getReservationApply(
             @PathVariable Long guideId,
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
-
-        if (userDetails == null) {
-            throw new BaseException(ErrorStatus.UNAUTHORIZED);
-        }
-
-        String loginMemberId = userDetails.getMemberId();
+            @LoginMemberId String loginMemberId) {
 
         ReservationApplyResponseDTO result = reservationService.getReservationApply(guideId, loginMemberId);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("커피챗 예약 신청 정보 조회 성공", result));
     }
 
@@ -88,32 +64,18 @@ public class ReservationController {
     @GetMapping("/{reservationId}/survey")
     public ResponseEntity<ApiResponse<ReservationSurveyResponseDTO>> getSurvey(
             @PathVariable Long reservationId,
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
-
-        if (userDetails == null) {
-            throw new BaseException(ErrorStatus.UNAUTHORIZED);
-        }
-
-        String loginMemberId = userDetails.getMemberId();
+            @LoginMemberId String loginMemberId) {
 
         ReservationSurveyResponseDTO result = reservationService.getSurvey(reservationId, loginMemberId);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("사전 정보 조회 성공", result));
     }
 
     @Operation(summary = "나의 커피챗 요약 정보 조회", description = "로그인한 사용자의 커피챗 요약 정보를 조회합니다.")
     @GetMapping("/summary/me")
     public ResponseEntity<ApiResponse<CoffeeChatSummaryResponseDTO>> getMyCoffeeChatSummary(
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
-
-        if (userDetails == null) {
-            throw new BaseException(ErrorStatus.UNAUTHORIZED);
-        }
-
-        String loginMemberId = userDetails.getMemberId();
+            @LoginMemberId String loginMemberId) {
 
         CoffeeChatSummaryResponseDTO result = reservationService.getMyCoffeeChatSummary(loginMemberId);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("나의 커피챗 요약 정보 조회 성공", result));
     }
 
@@ -121,16 +83,9 @@ public class ReservationController {
     @GetMapping("/{reservationId}/completion")
     public ResponseEntity<ApiResponse<ReservationCompletionResponseDTO>> getReservationCompletion(
             @PathVariable Long reservationId,
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
-
-        if (userDetails == null) {
-            throw new BaseException(ErrorStatus.UNAUTHORIZED);
-        }
-
-        String loginMemberId = userDetails.getMemberId();
+            @LoginMemberId String loginMemberId) {
 
         ReservationCompletionResponseDTO result = reservationService.getReservationCompletion(loginMemberId, reservationId);
-
         return ResponseEntity.ok(ApiResponse.onSuccess("커피챗 신청 완료 조회 성공", result));
     }
 }
