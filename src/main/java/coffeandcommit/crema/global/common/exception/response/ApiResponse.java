@@ -33,6 +33,10 @@ public class ApiResponse<T> {
         return new ApiResponse<>(true, code, result);
     }
 
+    public static <T> ApiResponse<T> onSuccess(String message, T result) {
+        return new ApiResponse<>(true, message, result);
+    }
+
     public static <T> ApiResponse<T> onFailure(BaseCode code, T result) {
         return new ApiResponse<>(false, code, result);
     }

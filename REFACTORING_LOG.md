@@ -1,0 +1,117 @@
+# Crema Backend 리팩토링 로그
+
+> 최종 업데이트: 2026-03-23
+
+## 리팩토링 진행 상태
+
+| # | 카테고리 | 항목 | 우선순위 | 상태 |
+|---|---------|------|---------|------|
+| 1 | 응답 통일 | Response / ApiResponse 이중 래퍼 통합 | HIGH | ✅ 완료 |
+| 2 | 인증 중복 | 컨트롤러 인증 체크 중복 제거 (30+ 곳) | HIGH | ⬜ 대기 |
+| 3 | 코드 중복 | 날짜/시간 변환 유틸리티 클래스 추출 | HIGH | ⬜ 대기 |
+| 4 | 코드 중복 | ChatTopic 조회/생성 패턴 공통 메서드 추출 | HIGH | ⬜ 대기 |
+| 5 | 코드 중복 | 예약 매핑 로직 중복 제거 (GuideMeService) | HIGH | ⬜ 대기 |
+| 6 | 긴 메서드 | GuideMeService 메서드 분리 (732줄) | HIGH | ⬜ 대기 |
+| 7 | 긴 메서드 | GuideService.getGuides() 분리 (74줄) | HIGH | ⬜ 대기 |
+| 8 | 긴 메서드 | ReservationService.createReservation() 분리 (91줄) | HIGH | ⬜ 대기 |
+| 9 | 네이밍 | DTO 네이밍 통일 (MemberInfo, GuideDTO 등) | MEDIUM | ⬜ 대기 |
+| 10 | 네이밍 | 메서드명 통일 (register/create/set 혼용) | MEDIUM | ⬜ 대기 |
+| 11 | 예외 처리 | RuntimeException → BaseException 통일 (VideoCall) | HIGH | ⬜ 대기 |
+| 12 | 예외 처리 | IllegalArgumentException → 도메인 예외 통일 (Member) | MEDIUM | ⬜ 대기 |
+| 13 | 예외 처리 | 미완성 에러 코드 구현 (ReservationService 주석) | MEDIUM | ⬜ 대기 |
+| 14 | 아키텍처 | 컨트롤러 내 비즈니스 로직 서비스로 이동 | MEDIUM | ⬜ 대기 |
+| 15 | 아키텍처 | 파일 업로드 로직 서비스 분리 (MemberService, ReservationService) | MEDIUM | ⬜ 대기 |
+| 16 | 데드 코드 | Survey 엔티티 중복 제거 (survey vs reservation 패키지) | LOW | ⬜ 대기 |
+| 17 | 보안 | DebugController/TestAuthController 프로덕션 차단 확인 | CRITICAL | ⬜ 대기 |
+| 18 | 보안 | CORS 설정 검증 | CRITICAL | ⬜ 대기 |
+| 19 | 엔티티 | Reservation 상태 전이 검증 로직 추가 | MEDIUM | ⬜ 대기 |
+| 20 | 설정 | 매직 넘버 상수/설정 추출 (페이지 크기, 제한값 등) | LOW | ⬜ 대기 |
+
+---
+
+## 상세 내역
+
+### 1. Response / ApiResponse 이중 래퍼 통합
+- **현황**: `Response<T>`와 `ApiResponse<T>` 두 개의 응답 래퍼가 혼용
+  - Guide, Reservation API → `Response<T>`
+  - Member, VideoCall API → `ApiResponse<T>`
+- **목표**: 하나의 응답 래퍼로 통일
+- **관련 파일**:
+  - `global/common/response/Response.java`
+  - `global/common/exception/response/ApiResponse.java`
+  - 모든 Controller 파일
+
+### 2. 컨트롤러 인증 체크 중복 제거
+- **현황**: `if(userDetails == null) throw new BaseException(ErrorStatus.UNAUTHORIZED)` 패턴이 30곳 이상 반복
+- **목표**: AOP 또는 커스텀 어노테이션으로 공통화
+- **관련 파일**:
+  - `guide/controller/GuideController.java`
+  - `guide/controller/GuideMeController.java`
+  - `reservation/controller/ReservationController.java`
+  - `member/controller/MemberController.java`
+
+### 3. 날짜/시간 변환 유틸리티 추출
+- **현황**: 날짜 파싱, 요일 변환, 시간 범위 포맷 로직이 3개 서비스에 중복
+- **목표**: `DateTimeConverterUtil` 유틸리티 클래스 생성
+- **관련 파일**:
+  - `guide/service/GuideService.java` (238-257)
+  - `guide/service/GuideMeService.java` (580-595, 660-671)
+  - `reservation/service/ReservationService.java` (290-304)
+
+### 4. ChatTopic 조회/생성 패턴 공통화
+- **현황**: `findByTopicName().orElseGet(() -> save(new ChatTopic(...)))` 패턴 3곳 반복
+- **목표**: `getOrCreateChatTopic()` 메서드 추출
+- **관련 파일**:
+  - `guide/service/GuideMeService.java` (148-151, 438-441)
+  - `member/service/MemberCoffeeChatService.java` (169-176)
+
+### 5. 예약 매핑 로직 중복 제거
+- **현황**: `getPendingReservations()`와 `getAllReservations()`에 거의 동일한 매핑 로직
+- **목표**: 공통 매핑 메서드 추출
+- **관련 파일**:
+  - `guide/service/GuideMeService.java` (560-608, 637-683)
+
+### 6-8. 긴 메서드 분리
+- GuideMeService (732줄) - registerGuideExperience 등 분리
+- GuideService.getGuides() (74줄) - 필터/정렬/페이징 분리
+- ReservationService.createReservation() (91줄) - 검증/파일/생성 분리
+
+### 9-10. 네이밍 통일
+- DTO: `*ResponseDTO` 패턴으로 통일 (MemberInfo → MemberInfoResponseDTO 등)
+- 메서드: create/register/set → 의미에 맞게 통일
+
+### 11-13. 예외 처리 통일
+- VideoCallController: RuntimeException → BaseException
+- Member 엔티티: IllegalArgumentException → 도메인 예외
+- ReservationService: TODO 주석 에러코드 구현
+
+### 14-15. 아키텍처 개선
+- 컨트롤러 내 DTO 생성 로직 서비스로 이동
+- 파일 업로드 로직 분리
+
+### 16. 데드 코드 정리
+- `domain/survey/entity/Survey.java` vs `domain/reservation/entity/Survey.java` 중복 확인
+
+### 17-18. 보안 점검
+- DebugController, TestAuthController @Profile 확인
+- SecurityConfig CORS 설정 검증
+
+### 19. 엔티티 개선
+- Reservation 상태 전이 로직 (PENDING → CONFIRMED/CANCELLED만 허용 등)
+
+### 20. 설정 개선
+- 페이지 크기(20), 주제 제한(5), 해시태그 제한(5), 경험 제한(6) 등 상수화
+
+---
+
+## 완료된 리팩토링
+
+### #1 Response / ApiResponse 이중 래퍼 통합 (2026-03-23)
+- `Response<T>` 클래스 삭제 (`global/common/response/Response.java`)
+- 4개 컨트롤러를 `ApiResponse<T>`로 통일:
+  - `GuideController.java` (13개 엔드포인트)
+  - `GuideMeController.java` (18개 엔드포인트)
+  - `ReservationController.java` (6개 엔드포인트)
+  - `ReviewController.java` (2개 엔드포인트)
+- `ApiResponse`에 `onSuccess(String message, T result)` 편의 메서드 추가
+- JSON 응답 필드가 `data` → `result`로 변경됨 (프론트엔드 수정 필요)

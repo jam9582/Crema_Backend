@@ -6,7 +6,7 @@ import coffeandcommit.crema.domain.guide.service.GuideMeService;
 import coffeandcommit.crema.global.auth.service.CustomUserDetails;
 import coffeandcommit.crema.global.common.exception.BaseException;
 import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
-import coffeandcommit.crema.global.common.response.Response;
+import coffeandcommit.crema.global.common.exception.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -37,7 +37,7 @@ public class GuideMeController {
 
     @Operation(summary = "가이드 직무 분야 등록", description = "가이드의 직무 분야를 등록합니다.")
     @PostMapping("/job-field")
-    public ResponseEntity<Response<GuideJobFieldResponseDTO>> registerJobField(
+    public ResponseEntity<ApiResponse<GuideJobFieldResponseDTO>> registerJobField(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestBody GuideJobFieldRequestDTO guideJobFieldRequestDTO) {
 
@@ -47,19 +47,13 @@ public class GuideMeController {
 
         GuideJobFieldResponseDTO result = guideMeService.registerGuideJobField(userDetails.getMemberId(), guideJobFieldRequestDTO);
 
-        Response<GuideJobFieldResponseDTO> response = Response.<GuideJobFieldResponseDTO>builder()
-                .message("직무 분야 등록 완료")
-                .data(result)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-
+        return ResponseEntity.ok(ApiResponse.onSuccess("직무 분야 등록 완료", result));
     }
 
 
     @Operation(summary = "가이드 채팅 주제 등록", description = "가이드의 채팅 주제를 등록합니다.")
     @PostMapping("/chat-topics")
-    public ResponseEntity<Response<List<GuideChatTopicResponseDTO>>> registerChatTopics(
+    public ResponseEntity<ApiResponse<List<GuideChatTopicResponseDTO>>> registerChatTopics(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestBody GuideChatTopicRequestDTO guideChatTopicRequestDTO){
 
@@ -77,17 +71,12 @@ public class GuideMeController {
 
         List<GuideChatTopicResponseDTO> result = guideMeService.registerChatTopics(loginMemberId, guideChatTopicRequestDTO);
 
-        Response<List<GuideChatTopicResponseDTO>> response = Response.<List<GuideChatTopicResponseDTO>>builder()
-                .message("채팅 주제 등록 완료")
-                .data(result)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("채팅 주제 등록 완료", result));
     }
 
     @Operation(summary = "가이드 채팅 주제 삭제", description = "가이드의 채팅 주제를 삭제합니다.")
     @DeleteMapping("/chat-topics/{topicId}")
-    public ResponseEntity<Response<List<GuideChatTopicResponseDTO>>> deleteChatTopic(
+    public ResponseEntity<ApiResponse<List<GuideChatTopicResponseDTO>>> deleteChatTopic(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable("topicId") Long topicId) {
 
@@ -98,17 +87,12 @@ public class GuideMeController {
 
         List<GuideChatTopicResponseDTO> result = guideMeService.deleteChatTopic(loginMemberId, topicId);
 
-        Response<List<GuideChatTopicResponseDTO>> response = Response.<List<GuideChatTopicResponseDTO>>builder()
-                .message("채팅 주제 삭제 완료")
-                .data(result)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("채팅 주제 삭제 완료", result));
     }
 
     @Operation(summary = "가이드 해시태그 등록", description = "가이드의 해시태그를 등록합니다. 최대 5개까지 등록할 수 있습니다.")
     @PostMapping("/hashtags")
-    public ResponseEntity<Response<List<GuideHashTagResponseDTO>>> registerGuideHashTags(
+    public ResponseEntity<ApiResponse<List<GuideHashTagResponseDTO>>> registerGuideHashTags(
             @Valid @NotEmpty
             @RequestBody List<GuideHashTagRequestDTO> guideHashTagRequestDTOs,
             @AuthenticationPrincipal CustomUserDetails userDetails){
@@ -121,18 +105,12 @@ public class GuideMeController {
 
         List<GuideHashTagResponseDTO> result = guideMeService.registerGuideHashTags(loginMemberId, guideHashTagRequestDTOs);
 
-        Response<List<GuideHashTagResponseDTO>> response = Response.<List<GuideHashTagResponseDTO>>builder()
-                .message("가이드 해시태그 등록 완료")
-                .data(result)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
-
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.onSuccess("가이드 해시태그 등록 완료", result));
     }
 
     @Operation(summary = "가이드 해시태그 삭제", description = "가이드의 해시태그를 삭제합니다.")
     @DeleteMapping("/hashtags/{hashTagId}")
-    public ResponseEntity<Response<List<GuideHashTagResponseDTO>>> deleteGuideHashTag(
+    public ResponseEntity<ApiResponse<List<GuideHashTagResponseDTO>>> deleteGuideHashTag(
             @PathVariable Long hashTagId,
             @AuthenticationPrincipal CustomUserDetails userDetails){
 
@@ -144,18 +122,12 @@ public class GuideMeController {
 
         List<GuideHashTagResponseDTO> result = guideMeService.deleteGuideHashTag(loginMemberId, hashTagId);
 
-        Response<List<GuideHashTagResponseDTO>> response = Response.<List<GuideHashTagResponseDTO>>builder()
-                .message("가이드 해시태그 삭제 완료")
-                .data(result)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-
+        return ResponseEntity.ok(ApiResponse.onSuccess("가이드 해시태그 삭제 완료", result));
     }
 
     @Operation(summary = "가이드 스케줄 등록", description = "가이드의 스케줄을 등록합니다.")
     @PostMapping("/schedules")
-    public ResponseEntity<Response<GuideScheduleResponseDTO>> registerGuideSchedules(
+    public ResponseEntity<ApiResponse<GuideScheduleResponseDTO>> registerGuideSchedules(
             @Valid @RequestBody GuideScheduleRequestDTO guideScheduleRequestDTO,
             @AuthenticationPrincipal CustomUserDetails userDetails){
 
@@ -167,18 +139,12 @@ public class GuideMeController {
 
         GuideScheduleResponseDTO result = guideMeService.registerGuideSchedules(loginMemberId, guideScheduleRequestDTO);
 
-        Response<GuideScheduleResponseDTO> response = Response.<GuideScheduleResponseDTO>builder()
-                .message("가이드 스케줄 등록 완료")
-                .data(result)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
-
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.onSuccess("가이드 스케줄 등록 완료", result));
     }
 
     @Operation(summary = "가이드 스케줄 삭제", description = "가이드의 스케줄을 삭제합니다.")
     @DeleteMapping("/schedules/{timeSlotId}")
-    public ResponseEntity<Response<GuideScheduleResponseDTO>> deleteGuideSchedule(
+    public ResponseEntity<ApiResponse<GuideScheduleResponseDTO>> deleteGuideSchedule(
             @PathVariable Long timeSlotId,
             @AuthenticationPrincipal CustomUserDetails userDetails){
 
@@ -190,17 +156,12 @@ public class GuideMeController {
 
         GuideScheduleResponseDTO result = guideMeService.deleteGuideSchedule(loginMemberId, timeSlotId);
 
-        Response<GuideScheduleResponseDTO> response = Response.<GuideScheduleResponseDTO>builder()
-                .message("가이드 스케줄 삭제 완료")
-                .data(result)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("가이드 스케줄 삭제 완료", result));
     }
 
     @Operation(summary = "가이드 경험 소주제 등록", description = "가이드의 경험 소주제를 등록합니다.")
     @PostMapping("/experiences/details")
-    public ResponseEntity<Response<GuideExperienceDetailResponseDTO>> registerExperienceDetail(
+    public ResponseEntity<ApiResponse<GuideExperienceDetailResponseDTO>> registerExperienceDetail(
             @Valid @RequestBody GuideExperienceDetailRequestDTO guideExperienceDetailRequestDTO,
             @AuthenticationPrincipal CustomUserDetails userDetails){
 
@@ -212,18 +173,12 @@ public class GuideMeController {
 
         GuideExperienceDetailResponseDTO result = guideMeService.registerExperienceDetail(loginMemberId, guideExperienceDetailRequestDTO);
 
-        Response<GuideExperienceDetailResponseDTO> response = Response.<GuideExperienceDetailResponseDTO>builder()
-                .message("가이드 경험 소주제 등록 완료")
-                .data(result)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
-
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.onSuccess("가이드 경험 소주제 등록 완료", result));
     }
 
     @Operation(summary = "가이드 경험 소주제 삭제", description = "가이드의 경험 소주제를 삭제합니다.")
     @DeleteMapping("/experiences/details/{experienceDetailId}")
-    public ResponseEntity<Response<GuideExperienceDetailResponseDTO>> deleteExperienceDetail(
+    public ResponseEntity<ApiResponse<GuideExperienceDetailResponseDTO>> deleteExperienceDetail(
             @PathVariable Long experienceDetailId,
             @AuthenticationPrincipal CustomUserDetails userDetails){
 
@@ -235,18 +190,12 @@ public class GuideMeController {
 
         GuideExperienceDetailResponseDTO result = guideMeService.deleteExperienceDetail(loginMemberId, experienceDetailId);
 
-        Response<GuideExperienceDetailResponseDTO> response = Response.<GuideExperienceDetailResponseDTO>builder()
-                .message("가이드 경험 소주제 삭제 완료")
-                .data(result)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-
+        return ResponseEntity.ok(ApiResponse.onSuccess("가이드 경험 소주제 삭제 완료", result));
     }
 
     @Operation(summary = "가이드 경험 목록 등록", description = "가이드의 경험 목록을 등록합니다.")
     @PostMapping("/experiences")
-    public ResponseEntity<Response<GuideExperienceResponseDTO>> registerGuideExperience(
+    public ResponseEntity<ApiResponse<GuideExperienceResponseDTO>> registerGuideExperience(
             @Valid @RequestBody GuideExperienceRequestDTO guideExperienceRequestDTO,
             @AuthenticationPrincipal CustomUserDetails userDetails){
 
@@ -258,18 +207,12 @@ public class GuideMeController {
 
         GuideExperienceResponseDTO result = guideMeService.registerGuideExperience(loginMemberId, guideExperienceRequestDTO);
 
-        Response<GuideExperienceResponseDTO> response = Response.<GuideExperienceResponseDTO>builder()
-                .message("가이드 경험 목록 등록 완료")
-                .data(result)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
-
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.onSuccess("가이드 경험 목록 등록 완료", result));
     }
 
     @Operation(summary = "가이드 경험 목록 삭제", description = "가이드의 경험 목록을 삭제합니다.")
     @DeleteMapping("/experiences/{experienceId}")
-    public ResponseEntity<Response<GuideExperienceResponseDTO>> deleteGuideExperience(
+    public ResponseEntity<ApiResponse<GuideExperienceResponseDTO>> deleteGuideExperience(
             @PathVariable Long experienceId,
             @AuthenticationPrincipal CustomUserDetails userDetails){
 
@@ -281,18 +224,12 @@ public class GuideMeController {
 
         GuideExperienceResponseDTO result = guideMeService.deleteGuideExperience(loginMemberId, experienceId);
 
-        Response<GuideExperienceResponseDTO> response = Response.<GuideExperienceResponseDTO>builder()
-                .message("가이드 경험 목록 삭제 완료")
-                .data(result)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
-
+        return ResponseEntity.ok(ApiResponse.onSuccess("가이드 경험 목록 삭제 완료", result));
     }
 
     @Operation(summary = "가이드 커피챗 등록", description = "가이드의 커피챗을 등록합니다.")
     @PostMapping("/coffeechat")
-    public ResponseEntity<Response<GuideCoffeeChatResponseDTO>> registerGuideCoffeeChat(
+    public ResponseEntity<ApiResponse<GuideCoffeeChatResponseDTO>> registerGuideCoffeeChat(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestBody GuideCoffeeChatRequestDTO requestDTO) {
 
@@ -304,17 +241,12 @@ public class GuideMeController {
 
         GuideCoffeeChatResponseDTO result = guideMeService.registerGuideCoffeeChat(loginMemberId, requestDTO);
 
-        Response<GuideCoffeeChatResponseDTO> response = Response.<GuideCoffeeChatResponseDTO>builder()
-                .message("가이드 커피챗 등록 성공")
-                .data(result)
-                .build();
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("가이드 커피챗 등록 성공", result));
     }
 
     @Operation(summary = "가이드 대기중 커피챗 조회", description = "가이드 본인의 가이드 대기중 커피챗 목록을 조회합니다.")
     @GetMapping("/reservations/pending")
-    public ResponseEntity<Response<List<GuidePendingReservationResponseDTO>>> getPendingReservations(
+    public ResponseEntity<ApiResponse<List<GuidePendingReservationResponseDTO>>> getPendingReservations(
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         if (userDetails == null) {
@@ -325,17 +257,12 @@ public class GuideMeController {
 
         List<GuidePendingReservationResponseDTO> result = guideMeService.getPendingReservations(loginMemberId);
 
-        Response<List<GuidePendingReservationResponseDTO>> response = Response.<List<GuidePendingReservationResponseDTO>>builder()
-                .message("가이드 대기중 커피챗 조회 성공")
-                .data(result)
-                .build();
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("가이드 대기중 커피챗 조회 성공", result));
     }
 
     @Operation(summary = "가이드 공개 상태 변경", description = "가이드의 공개 상태를 변경합니다.")
     @PatchMapping("/visibility")
-    public ResponseEntity<Response<Void>> updateGuideVisibility(
+    public ResponseEntity<ApiResponse<Void>> updateGuideVisibility(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestBody GuideVisibilityRequestDTO guideVisibilityRequestDTO) {
 
@@ -346,17 +273,12 @@ public class GuideMeController {
 
         guideMeService.updateGuideVisibility(loginMemberId, guideVisibilityRequestDTO);
 
-        Response<Void> response = Response.<Void>builder()
-                .message("가이드 공개 상태 변경 완료")
-                .data(null)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.OK).body(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("가이드 공개 상태 변경 완료", null));
     }
 
     @Operation(summary = "내 리뷰 조회", description = "가이드 본인의 리뷰 목록을 조회합니다.")
     @GetMapping("/reviews")
-    public ResponseEntity<Response<Page<GuideReviewResponseDTO>>> getMyReviews(
+    public ResponseEntity<ApiResponse<Page<GuideReviewResponseDTO>>> getMyReviews(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             Pageable pageable
     ) {
@@ -372,17 +294,12 @@ public class GuideMeController {
         );
         Page<GuideReviewResponseDTO> result = guideMeService.getMyGuideReviews(loginMemberId, capped);
 
-        Response<Page<GuideReviewResponseDTO>> response = Response.<Page<GuideReviewResponseDTO>>builder()
-                .message("가이드본인리뷰조회성공")
-                .data(result)
-                .build();
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("가이드 본인 리뷰 조회 성공", result));
     }
 
     @Operation(summary = "내 커피챗 조회", description = "가이드 본인의 커피챗 정보를 조회합니다.")
     @GetMapping("/coffeechats")
-    public ResponseEntity<Response<GuideCoffeeChatResponseDTO>> getMyCoffeeChat(
+    public ResponseEntity<ApiResponse<GuideCoffeeChatResponseDTO>> getMyCoffeeChat(
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
         if (userDetails == null) {
@@ -392,17 +309,12 @@ public class GuideMeController {
         String loginMemberId = userDetails.getMemberId();
         GuideCoffeeChatResponseDTO result = guideMeService.getMyCoffeeChat(loginMemberId);
 
-        Response<GuideCoffeeChatResponseDTO> response = Response.<GuideCoffeeChatResponseDTO>builder()
-                .message("가이드 본인 커피챗 조회 성공")
-                .data(result)
-                .build();
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("가이드 본인 커피챗 조회 성공", result));
     }
 
     @Operation(summary = "내 경험 평가 조회", description = "가이드 본인의 경험 평가(따봉 비율)를 조회합니다.")
     @GetMapping("/experience-evaluations")
-    public ResponseEntity<Response<List<GuideExperienceEvaluationResponseDTO>>> getMyExperienceEvaluations(
+    public ResponseEntity<ApiResponse<List<GuideExperienceEvaluationResponseDTO>>> getMyExperienceEvaluations(
             @AuthenticationPrincipal CustomUserDetails userDetails
     ) {
         if (userDetails == null) {
@@ -412,17 +324,12 @@ public class GuideMeController {
 
         List<GuideExperienceEvaluationResponseDTO> result = guideMeService.getMyExperienceEvaluations(loginMemberId);
 
-        Response<List<GuideExperienceEvaluationResponseDTO>> response = Response.<List<GuideExperienceEvaluationResponseDTO>>builder()
-                .message("가이드 본인 경험 평가 조회 성공")
-                .data(result)
-                .build();
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("가이드 본인 경험 평가 조회 성공", result));
     }
 
     @Operation(summary = "가이드 전체 커피챗 조회", description = "가이드의 모든 상태 커피챗 예약을 조회합니다.")
     @GetMapping("/reservations/all")
-    public ResponseEntity<Response<Page<GuidePendingReservationResponseDTO>>> getAllReservations(
+    public ResponseEntity<ApiResponse<Page<GuidePendingReservationResponseDTO>>> getAllReservations(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
@@ -443,12 +350,7 @@ public class GuideMeController {
 
         Page<GuidePendingReservationResponseDTO> result = guideMeService.getAllReservations(loginMemberId, pageable);
 
-        Response<Page<GuidePendingReservationResponseDTO>> response = Response.<Page<GuidePendingReservationResponseDTO>>builder()
-                .message("가이드 전체 커피챗 조회 성공")
-                .data(result)
-                .build();
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("가이드 전체 커피챗 조회 성공", result));
     }
 
 }

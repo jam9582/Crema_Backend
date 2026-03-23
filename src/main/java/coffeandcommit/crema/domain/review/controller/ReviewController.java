@@ -7,7 +7,7 @@ import coffeandcommit.crema.domain.review.service.ReviewService;
 import coffeandcommit.crema.global.auth.service.CustomUserDetails;
 import coffeandcommit.crema.global.common.exception.BaseException;
 import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
-import coffeandcommit.crema.global.common.response.Response;
+import coffeandcommit.crema.global.common.exception.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -32,7 +32,7 @@ public class ReviewController {
 
     @Operation(summary = "리뷰 등록", description = "리뷰를 등록합니다.")
     @PostMapping
-    public ResponseEntity<Response<ReviewResponseDTO>> createReview(
+    public ResponseEntity<ApiResponse<ReviewResponseDTO>> createReview(
         @AuthenticationPrincipal CustomUserDetails userDetails,
         @Valid @RequestBody ReviewRequestDTO reviewRequestDTO) {
 
@@ -44,19 +44,12 @@ public class ReviewController {
 
         ReviewResponseDTO result = reviewService.createReview(loginMemberId, reviewRequestDTO);
 
-        Response<ReviewResponseDTO> response = Response.<ReviewResponseDTO>builder()
-                .message("리뷰 등록 완료")
-                .data(result)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
-
-
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.onSuccess("리뷰 등록 완료", result));
     }
 
     @Operation(summary = "내 리뷰 조회", description = "로그인한 사용자가 작성했거나 작성 가능한 리뷰 목록을 조회합니다..")
     @GetMapping("/me")
-    public ResponseEntity<Response<Page<MyReviewResponseDTO>>> getMyReviews(
+    public ResponseEntity<ApiResponse<Page<MyReviewResponseDTO>>> getMyReviews(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam(defaultValue = "ALL") String filter,
             @ParameterObject Pageable pageable) {
@@ -69,12 +62,7 @@ public class ReviewController {
 
         Page<MyReviewResponseDTO> result = reviewService.getMyReviews(loginMemberId, filter, pageable);
 
-        Response<Page<MyReviewResponseDTO>> response = Response.<Page<MyReviewResponseDTO>>builder()
-                .message("내 리뷰 조회 성공")
-                .data(result.isEmpty() ? null : result)
-                .build();
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("내 리뷰 조회 성공", result.isEmpty() ? null : result));
     }
 
 }

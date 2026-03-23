@@ -7,7 +7,7 @@ import coffeandcommit.crema.domain.reservation.service.ReservationService;
 import coffeandcommit.crema.global.auth.service.CustomUserDetails;
 import coffeandcommit.crema.global.common.exception.BaseException;
 import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
-import coffeandcommit.crema.global.common.response.Response;
+import coffeandcommit.crema.global.common.exception.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -33,7 +33,7 @@ public class ReservationController {
 
     @Operation(summary = "커피챗 예약 신청", description = "커피챗 예약을 신청합니다.")
     @PostMapping(consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
-    public ResponseEntity<Response<ReservationResponseDTO>> createReservation(
+    public ResponseEntity<ApiResponse<ReservationResponseDTO>> createReservation(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestPart("reservation") ReservationRequestDTO reservationRequestDTO,
             @RequestPart(value = "files", required = false) List<MultipartFile> files) {
@@ -46,17 +46,12 @@ public class ReservationController {
 
         ReservationResponseDTO result = reservationService.createReservation(loginMemberId, reservationRequestDTO, files);
 
-        Response<ReservationResponseDTO> response = Response.<ReservationResponseDTO>builder()
-                .message("커피챗 예약 신청 성공")
-                .data(result)
-                .build();
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.onSuccess("커피챗 예약 신청 성공", result));
     }
 
     @Operation(summary = "커피챗 예약 승인/거절", description = "커피챗 예약을 승인 또는 거절합니다.")
     @PatchMapping("/{reservationId}")
-    public ResponseEntity<Response<ReservationDecisionResponseDTO>> decideReservation(
+    public ResponseEntity<ApiResponse<ReservationDecisionResponseDTO>> decideReservation(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable Long reservationId,
             @Valid @RequestBody ReservationDecisionRequestDTO reservationDecisionRequestDTO) {
@@ -69,17 +64,12 @@ public class ReservationController {
 
         ReservationDecisionResponseDTO result = reservationService.decideReservation(loginMemberId, reservationId, reservationDecisionRequestDTO);
 
-        Response<ReservationDecisionResponseDTO> response = Response.<ReservationDecisionResponseDTO>builder()
-                .message("커피챗 예약 승인/거절 성공")
-                .data(result)
-                .build();
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("커피챗 예약 승인/거절 성공", result));
     }
 
     @Operation(summary = "커피챗 예약 신청 정보 조회", description = "특정 가이드의 커피챗 예약 신청 정보를 조회합니다.")
     @GetMapping("/apply/{guideId}")
-    public ResponseEntity<Response<ReservationApplyResponseDTO>> getReservationApply(
+    public ResponseEntity<ApiResponse<ReservationApplyResponseDTO>> getReservationApply(
             @PathVariable Long guideId,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
@@ -91,18 +81,12 @@ public class ReservationController {
 
         ReservationApplyResponseDTO result = reservationService.getReservationApply(guideId, loginMemberId);
 
-        Response<ReservationApplyResponseDTO> response = Response.<ReservationApplyResponseDTO>builder()
-                .message("커피챗 예약 신청 정보 조회 성공")
-                .data(result)
-                .build();
-
-        return ResponseEntity.ok(response);
-
+        return ResponseEntity.ok(ApiResponse.onSuccess("커피챗 예약 신청 정보 조회 성공", result));
     }
 
     @Operation(summary = "커피챗 사전 정보 조회", description = "특정 예약의 커피챗 사전 정보를 조회합니다.")
     @GetMapping("/{reservationId}/survey")
-    public ResponseEntity<Response<ReservationSurveyResponseDTO>> getSurvey(
+    public ResponseEntity<ApiResponse<ReservationSurveyResponseDTO>> getSurvey(
             @PathVariable Long reservationId,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
@@ -114,17 +98,12 @@ public class ReservationController {
 
         ReservationSurveyResponseDTO result = reservationService.getSurvey(reservationId, loginMemberId);
 
-        Response<ReservationSurveyResponseDTO> response = Response.<ReservationSurveyResponseDTO>builder()
-                .message("사전 정보 조회 성공")
-                .data(result)
-                .build();
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("사전 정보 조회 성공", result));
     }
 
     @Operation(summary = "나의 커피챗 요약 정보 조회", description = "로그인한 사용자의 커피챗 요약 정보를 조회합니다.")
     @GetMapping("/summary/me")
-    public ResponseEntity<Response<CoffeeChatSummaryResponseDTO>> getMyCoffeeChatSummary(
+    public ResponseEntity<ApiResponse<CoffeeChatSummaryResponseDTO>> getMyCoffeeChatSummary(
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
         if (userDetails == null) {
@@ -135,17 +114,12 @@ public class ReservationController {
 
         CoffeeChatSummaryResponseDTO result = reservationService.getMyCoffeeChatSummary(loginMemberId);
 
-        Response<CoffeeChatSummaryResponseDTO> response = Response.<CoffeeChatSummaryResponseDTO>builder()
-                .message("나의 커피챗 요약 정보 조회 성공")
-                .data(result)
-                .build();
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("나의 커피챗 요약 정보 조회 성공", result));
     }
 
     @Operation(summary = "커피챗 신청 완료 조회", description = "특정 예약의 신청 완료 페이지 정보를 조회합니다.")
     @GetMapping("/{reservationId}/completion")
-    public ResponseEntity<Response<ReservationCompletionResponseDTO>> getReservationCompletion(
+    public ResponseEntity<ApiResponse<ReservationCompletionResponseDTO>> getReservationCompletion(
             @PathVariable Long reservationId,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
@@ -157,11 +131,6 @@ public class ReservationController {
 
         ReservationCompletionResponseDTO result = reservationService.getReservationCompletion(loginMemberId, reservationId);
 
-        Response<ReservationCompletionResponseDTO> response = Response.<ReservationCompletionResponseDTO>builder()
-                .message("커피챗 신청 완료 조회 성공")
-                .data(result)
-                .build();
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.onSuccess("커피챗 신청 완료 조회 성공", result));
     }
 }
