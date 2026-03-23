@@ -3,7 +3,7 @@ package coffeandcommit.crema.domain.member.service;
 import coffeandcommit.crema.domain.globalTag.entity.ChatTopic;
 import coffeandcommit.crema.domain.globalTag.enums.JobNameType;
 import coffeandcommit.crema.domain.globalTag.enums.TopicNameType;
-import coffeandcommit.crema.domain.globalTag.repository.ChatTopicRepository;
+import coffeandcommit.crema.domain.globalTag.service.ChatTopicService;
 import coffeandcommit.crema.domain.member.dto.request.MemberChatTopicRequest;
 import coffeandcommit.crema.domain.member.dto.request.MemberJobFieldRequest;
 import coffeandcommit.crema.domain.member.dto.response.MemberChatTopicResponse;
@@ -34,7 +34,7 @@ import java.util.stream.Collectors;
 public class MemberCoffeeChatService {
 
     private final MemberRepository memberRepository;
-    private final ChatTopicRepository chatTopicRepository;
+    private final ChatTopicService chatTopicService;
     private final ReservationRepository reservationRepository;
 
     // === 관심 주제 관리 ===
@@ -55,7 +55,7 @@ public class MemberCoffeeChatService {
 
         List<MemberChatTopic> newChatTopics = new ArrayList<>();
         for (TopicNameType topicName : topicNames) {
-            ChatTopic chatTopic = findOrCreateChatTopic(topicName);
+            ChatTopic chatTopic = chatTopicService.getOrCreate(topicName);
 
             MemberChatTopic memberChatTopic = MemberChatTopic.builder()
                     .member(member)
@@ -166,15 +166,6 @@ public class MemberCoffeeChatService {
                 .orElseThrow(() -> new BaseException(ErrorStatus.MEMBER_NOT_FOUND));
     }
 
-    private ChatTopic findOrCreateChatTopic(TopicNameType topicName) {
-        return chatTopicRepository.findByTopicName(topicName)
-                .orElseGet(() -> {
-                    ChatTopic newChatTopic = ChatTopic.builder()
-                            .topicName(topicName)
-                            .build();
-                    return chatTopicRepository.save(newChatTopic);
-                });
-    }
 
     /**
      * 상태별 예약 조회 (필요한 연관 엔티티들을 fetch join으로 한번에 가져오기)

@@ -4,6 +4,7 @@ import coffeandcommit.crema.domain.globalTag.dto.TopicDTO;
 import coffeandcommit.crema.domain.globalTag.entity.ChatTopic;
 import coffeandcommit.crema.domain.globalTag.enums.JobNameType;
 import coffeandcommit.crema.domain.globalTag.repository.ChatTopicRepository;
+import coffeandcommit.crema.domain.globalTag.service.ChatTopicService;
 import coffeandcommit.crema.domain.guide.dto.request.*;
 import coffeandcommit.crema.domain.guide.dto.response.*;
 import coffeandcommit.crema.domain.guide.entity.*;
@@ -45,6 +46,7 @@ public class GuideMeService {
     private final GuideRepository guideRepository;
     private final GuideJobFieldRepository guideJobFieldRepository;
     private final ChatTopicRepository chatTopicRepository;
+    private final ChatTopicService chatTopicService;
     private final GuideChatTopicRepository guideChatTopicRepository;
     private final HashTagRepository hashTagRepository;
     private final GuideScheduleRepository guideScheduleRepository;
@@ -145,10 +147,7 @@ public class GuideMeService {
 
             // 1) Enum 값 유효성은 역직렬화 단계에서 보장되지만, null 가드 추가
             // 2) 마스터 테이블(chat_topic)에 없으면 생성하여 정합성 보장
-            ChatTopic chatTopic = chatTopicRepository.findByTopicName(topicDTO.getTopicName())
-                    .orElseGet(() -> chatTopicRepository.save(
-                            ChatTopic.builder().topicName(topicDTO.getTopicName()).build()
-                    ));
+            ChatTopic chatTopic = chatTopicService.getOrCreate(topicDTO.getTopicName());
 
             // 이미 등록된 주제인지 확인
             boolean exists = guideChatTopicRepository.existsByGuideAndChatTopic(guide, chatTopic);
@@ -435,10 +434,7 @@ public class GuideMeService {
 
                     // 1) enum 유효성: TopicNameType JsonCreator가 영어/한글 매핑을 처리
                     //    DB에 ChatTopic이 없을 수도 있으므로, 없으면 생성
-                    ChatTopic chatTopic = chatTopicRepository.findByTopicName(groupReq.getTopicName())
-                            .orElseGet(() -> chatTopicRepository.save(
-                                    ChatTopic.builder().topicName(groupReq.getTopicName()).build()
-                            ));
+                    ChatTopic chatTopic = chatTopicService.getOrCreate(groupReq.getTopicName());
 
                     // 2) 가이드에 주제가 없으면 GuideChatTopic를 추가, 있으면 그대로 사용
                     GuideChatTopic guideChatTopic = guideChatTopicRepository

@@ -9,7 +9,7 @@
 | 1 | 응답 통일 | Response / ApiResponse 이중 래퍼 통합 | HIGH | ✅ 완료 |
 | 2 | 인증 중복 | 컨트롤러 인증 체크 중복 제거 (30+ 곳) | HIGH | ✅ 완료 |
 | 3 | 코드 중복 | 날짜/시간 변환 유틸리티 클래스 추출 | HIGH | ✅ 완료 |
-| 4 | 코드 중복 | ChatTopic 조회/생성 패턴 공통 메서드 추출 | HIGH | ⬜ 대기 |
+| 4 | 코드 중복 | ChatTopic 조회/생성 패턴 공통 메서드 추출 | HIGH | ✅ 완료 |
 | 5 | 코드 중복 | 예약 매핑 로직 중복 제거 (GuideMeService) | HIGH | ⬜ 대기 |
 | 6 | 긴 메서드 | GuideMeService 메서드 분리 (732줄) | HIGH | ⬜ 대기 |
 | 7 | 긴 메서드 | GuideService.getGuides() 분리 (74줄) | HIGH | ⬜ 대기 |
@@ -125,6 +125,15 @@
   - MemberController, MemberCoffeeChatController
 - `@AuthenticationPrincipal` + null 체크 3줄 → `@LoginMemberId String memberId` 1줄로 축소
 - VideoCallController의 `RuntimeException` → `BaseException` 변경 (보안 개선 포함)
+
+### #4 ChatTopic 조회/생성 패턴 공통화 (2026-03-23)
+- `ChatTopicService` 생성 (`globalTag/service/ChatTopicService.java`)
+  - `getOrCreate(TopicNameType)` 메서드: DB에 없으면 생성, 있으면 반환
+- 3곳의 중복 패턴 제거:
+  - `GuideMeService.java` - 주제 등록 시 (line 148-151)
+  - `GuideMeService.java` - 경험 등록 시 (line 438-441)
+  - `MemberCoffeeChatService.java` - `findOrCreateChatTopic()` private 메서드 삭제
+- `MemberCoffeeChatService`에서 불필요해진 `ChatTopicRepository` 의존성 제거
 
 ### #3 날짜/시간 변환 유틸리티 추출 (2026-03-23)
 - `DateTimeUtil` 유틸리티 클래스 생성 (`global/common/util/DateTimeUtil.java`)
