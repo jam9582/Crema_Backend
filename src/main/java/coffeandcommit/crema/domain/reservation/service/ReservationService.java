@@ -2,7 +2,6 @@ package coffeandcommit.crema.domain.reservation.service;
 
 import coffeandcommit.crema.domain.guide.entity.Guide;
 import coffeandcommit.crema.domain.guide.entity.TimeUnit;
-import coffeandcommit.crema.domain.guide.enums.DayType;
 import coffeandcommit.crema.domain.guide.enums.TimeType;
 import coffeandcommit.crema.domain.guide.repository.GuideRepository;
 import coffeandcommit.crema.domain.member.entity.Member;
@@ -17,6 +16,7 @@ import coffeandcommit.crema.domain.reservation.enums.Status;
 import coffeandcommit.crema.domain.reservation.repository.ReservationRepository;
 import coffeandcommit.crema.global.common.exception.BaseException;
 import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
+import coffeandcommit.crema.global.common.util.DateTimeUtil;
 import coffeandcommit.crema.global.file.FileService;
 import coffeandcommit.crema.global.storage.StorageService;
 import coffeandcommit.crema.global.storage.dto.FileUploadResponse;
@@ -28,7 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.time.DayOfWeek;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -291,42 +291,16 @@ public class ReservationService {
         LocalDateTime preferredDateTime = reservation.getSurvey().getPreferredDate();
         TimeType timeType = reservation.getTimeUnit().getTimeType();
 
-        String preferredDateOnly = null;
-        String preferredTimeRange = null;
-        String preferredDayOfWeek = null;
-
-        if (preferredDateTime != null && timeType != null) {
-            preferredDateOnly = preferredDateTime.toLocalDate().toString();
-
-            LocalDateTime endDateTime = preferredDateTime.plusMinutes(timeType.getMinutes());
-            preferredTimeRange = preferredDateTime.toLocalTime().toString()
-                    + "~" + endDateTime.toLocalTime().toString();
-
-            DayType dayType = convertToDayType(preferredDateTime.getDayOfWeek());
-            preferredDayOfWeek = dayType.getDescription();
-        }
-
-        // 4. 가격 (예: timeType 내부 price 사용)
+        // 4. 가격
         Integer price = timeType != null ? timeType.getPrice() : 0;
 
         // 5. DTO 변환
         return ReservationCompletionResponseDTO.from(
                 reservation,
-                preferredDateOnly,
-                preferredDayOfWeek,
-                preferredTimeRange,
+                DateTimeUtil.toDateString(preferredDateTime),
+                DateTimeUtil.toDayOfWeekDescription(preferredDateTime),
+                DateTimeUtil.toTimeRange(preferredDateTime, timeType),
                 price
         );
-    }
-    private DayType convertToDayType(DayOfWeek dayOfWeek) {
-        return switch (dayOfWeek) {
-            case MONDAY -> DayType.MONDAY;
-            case TUESDAY -> DayType.TUESDAY;
-            case WEDNESDAY -> DayType.WEDNESDAY;
-            case THURSDAY -> DayType.THURSDAY;
-            case FRIDAY -> DayType.FRIDAY;
-            case SATURDAY -> DayType.SATURDAY;
-            case SUNDAY -> DayType.SUNDAY;
-        };
     }
 }

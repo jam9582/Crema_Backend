@@ -8,7 +8,7 @@
 |---|---------|------|---------|------|
 | 1 | 응답 통일 | Response / ApiResponse 이중 래퍼 통합 | HIGH | ✅ 완료 |
 | 2 | 인증 중복 | 컨트롤러 인증 체크 중복 제거 (30+ 곳) | HIGH | ✅ 완료 |
-| 3 | 코드 중복 | 날짜/시간 변환 유틸리티 클래스 추출 | HIGH | ⬜ 대기 |
+| 3 | 코드 중복 | 날짜/시간 변환 유틸리티 클래스 추출 | HIGH | ✅ 완료 |
 | 4 | 코드 중복 | ChatTopic 조회/생성 패턴 공통 메서드 추출 | HIGH | ⬜ 대기 |
 | 5 | 코드 중복 | 예약 매핑 로직 중복 제거 (GuideMeService) | HIGH | ⬜ 대기 |
 | 6 | 긴 메서드 | GuideMeService 메서드 분리 (732줄) | HIGH | ⬜ 대기 |
@@ -125,3 +125,12 @@
   - MemberController, MemberCoffeeChatController
 - `@AuthenticationPrincipal` + null 체크 3줄 → `@LoginMemberId String memberId` 1줄로 축소
 - VideoCallController의 `RuntimeException` → `BaseException` 변경 (보안 개선 포함)
+
+### #3 날짜/시간 변환 유틸리티 추출 (2026-03-23)
+- `DateTimeUtil` 유틸리티 클래스 생성 (`global/common/util/DateTimeUtil.java`)
+  - `toDayType()`, `toDateString()`, `toDayOfWeekDescription()`, `toTimeRange()` 메서드
+- 4개 파일에서 중복 `convertToDayType()` 메서드 및 인라인 날짜 변환 제거:
+  - `GuideMeService.java` - 2곳
+  - `GuideService.java` - 1곳
+  - `ReservationService.java` - 1곳
+  - `MemberCoffeeChatResponse.java` - 1곳

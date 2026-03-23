@@ -1,16 +1,16 @@
 package coffeandcommit.crema.domain.member.dto.response;
 
-import coffeandcommit.crema.domain.guide.enums.DayType;
+import coffeandcommit.crema.domain.guide.enums.TimeType;
 import coffeandcommit.crema.domain.reservation.entity.Reservation;
 import coffeandcommit.crema.domain.reservation.enums.Status;
 import coffeandcommit.crema.domain.review.dto.response.GuideInfo;
+import coffeandcommit.crema.global.common.util.DateTimeUtil;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 
 @Getter
@@ -48,69 +48,33 @@ public class MemberCoffeeChatResponse {
     private String timeType;
 
     public static MemberCoffeeChatResponse from(Reservation reservation) {
-        // 가이드 정보 추출 (기존 GuideInfo 클래스 재사용)
         GuideInfo guideInfo = GuideInfo.from(reservation.getGuide());
 
-        // 신청일자 (ISO String) - 가이드 쪽과 동일
         String createdAt = reservation.getCreatedAt() != null
                 ? reservation.getCreatedAt().toString()
                 : null;
 
-        // 시간 타입
-        String timeType = null;
+        String timeTypeName = null;
+        TimeType timeType = null;
         if (reservation.getTimeUnit() != null && reservation.getTimeUnit().getTimeType() != null) {
-            timeType = reservation.getTimeUnit().getTimeType().name();
+            timeType = reservation.getTimeUnit().getTimeType();
+            timeTypeName = timeType.name();
         }
 
-        // 날짜/시간 정보 추출 - 가이드 쪽 로직과 동일
-        String preferredDateOnly = null;
-        String preferredDayOfWeek = null;
-        String preferredTimeRange = null;
-
-        if (reservation.getSurvey() != null && reservation.getSurvey().getPreferredDate() != null) {
-            LocalDateTime preferredDateTime = reservation.getSurvey().getPreferredDate();
-
-            // 날짜: yyyy-MM-dd
-            preferredDateOnly = preferredDateTime.toLocalDate().toString();
-
-            // 요일: DayType enum의 description 사용 (월, 화, 수, ...)
-            DayType dayType = convertToDayType(preferredDateTime.getDayOfWeek());
-            preferredDayOfWeek = dayType.getDescription();
-
-            // 시간 범위: HH:mm~HH:mm
-            if (reservation.getTimeUnit() != null && reservation.getTimeUnit().getTimeType() != null) {
-                int durationMinutes = reservation.getTimeUnit().getTimeType().getMinutes();
-                LocalDateTime endDateTime = preferredDateTime.plusMinutes(durationMinutes);
-                preferredTimeRange = preferredDateTime.toLocalTime().toString() + "~" + endDateTime.toLocalTime().toString();
-            }
+        LocalDateTime preferredDateTime = null;
+        if (reservation.getSurvey() != null) {
+            preferredDateTime = reservation.getSurvey().getPreferredDate();
         }
-
-        // 화상채팅방은 reservationId로 quick-join API 사용하므로 별도 필드 불필요
 
         return MemberCoffeeChatResponse.builder()
                 .reservationId(reservation.getId())
                 .guide(guideInfo)
                 .createdAt(createdAt)
-                .preferredDateOnly(preferredDateOnly)
-                .preferredDayOfWeek(preferredDayOfWeek)
-                .preferredTimeRange(preferredTimeRange)
+                .preferredDateOnly(DateTimeUtil.toDateString(preferredDateTime))
+                .preferredDayOfWeek(DateTimeUtil.toDayOfWeekDescription(preferredDateTime))
+                .preferredTimeRange(DateTimeUtil.toTimeRange(preferredDateTime, timeType))
                 .status(reservation.getStatus())
-                .timeType(timeType)
+                .timeType(timeTypeName)
                 .build();
-    }
-
-    /**
-     * DayOfWeek를 DayType enum으로 변환 (가이드 쪽 로직과 동일)
-     */
-    private static DayType convertToDayType(DayOfWeek dayOfWeek) {
-        return switch (dayOfWeek) {
-            case MONDAY -> DayType.MONDAY;
-            case TUESDAY -> DayType.TUESDAY;
-            case WEDNESDAY -> DayType.WEDNESDAY;
-            case THURSDAY -> DayType.THURSDAY;
-            case FRIDAY -> DayType.FRIDAY;
-            case SATURDAY -> DayType.SATURDAY;
-            case SUNDAY -> DayType.SUNDAY;
-        };
     }
 }

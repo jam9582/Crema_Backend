@@ -7,7 +7,6 @@ import coffeandcommit.crema.domain.globalTag.repository.ChatTopicRepository;
 import coffeandcommit.crema.domain.guide.dto.request.*;
 import coffeandcommit.crema.domain.guide.dto.response.*;
 import coffeandcommit.crema.domain.guide.entity.*;
-import coffeandcommit.crema.domain.guide.enums.DayType;
 import coffeandcommit.crema.domain.guide.enums.TimeType;
 import coffeandcommit.crema.domain.guide.repository.*;
 import coffeandcommit.crema.domain.reservation.entity.Reservation;
@@ -19,6 +18,7 @@ import coffeandcommit.crema.domain.review.repository.ReviewRepository;
 import coffeandcommit.crema.domain.review.repository.ReviewExperienceRepository;
 import coffeandcommit.crema.global.common.exception.BaseException;
 import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
+import coffeandcommit.crema.global.common.util.DateTimeUtil;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
@@ -29,7 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.HtmlUtils;
 
-import java.time.DayOfWeek;
+
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
@@ -577,46 +577,17 @@ public class GuideMeService {
                     TimeUnit timeUnit = reservation.getTimeUnit();
                     TimeType timeType = (timeUnit != null) ? timeUnit.getTimeType() : null;
 
-                    String preferredDateOnly = null;
-                    String preferredTimeRange = null;
-                    String preferredDayOfWeek = null;
-
-                    if (preferredDateTime != null) {
-                        preferredDateOnly = preferredDateTime.toLocalDate().toString();
-
-                        DayType dayType = convertToDayType(preferredDateTime.getDayOfWeek());
-                        preferredDayOfWeek = dayType.getDescription();
-
-                        if (timeType != null) {
-                            LocalDateTime endDateTime = preferredDateTime.plusMinutes(timeType.getMinutes());
-                            preferredTimeRange = preferredDateTime.toLocalTime().toString()
-                                    + "~" + endDateTime.toLocalTime().toString();
-                        }
-                    }
-
                     return GuidePendingReservationResponseDTO.builder()
                             .reservationId(reservation.getId())
                             .member(MemberInfo.from(reservation.getMember()))
                             .createdAt(createdAt)
-                            .preferredDateOnly(preferredDateOnly)
-                            .preferredDayOfWeek(preferredDayOfWeek)
-                            .preferredTimeRange(preferredTimeRange)
+                            .preferredDateOnly(DateTimeUtil.toDateString(preferredDateTime))
+                            .preferredDayOfWeek(DateTimeUtil.toDayOfWeekDescription(preferredDateTime))
+                            .preferredTimeRange(DateTimeUtil.toTimeRange(preferredDateTime, timeType))
                             .status(reservation.getStatus())
                             .build();
                 })
                 .toList();
-    }
-
-    private DayType convertToDayType(DayOfWeek dayOfWeek) {
-        return switch (dayOfWeek) {
-            case MONDAY -> DayType.MONDAY;
-            case TUESDAY -> DayType.TUESDAY;
-            case WEDNESDAY -> DayType.WEDNESDAY;
-            case THURSDAY -> DayType.THURSDAY;
-            case FRIDAY -> DayType.FRIDAY;
-            case SATURDAY -> DayType.SATURDAY;
-            case SUNDAY -> DayType.SUNDAY;
-        };
     }
 
     /* 가이드 노출 설정 변경 */
@@ -653,30 +624,13 @@ public class GuideMeService {
             TimeUnit timeUnit = reservation.getTimeUnit();
             TimeType timeType = (timeUnit != null) ? timeUnit.getTimeType() : null;
 
-            String preferredDateOnly = null;
-            String preferredTimeRange = null;
-            String preferredDayOfWeek = null;
-
-            if (preferredDateTime != null) {
-                preferredDateOnly = preferredDateTime.toLocalDate().toString();
-
-                DayType dayType = convertToDayType(preferredDateTime.getDayOfWeek());
-                preferredDayOfWeek = dayType.getDescription();
-
-                if (timeType != null) {
-                    LocalDateTime endDateTime = preferredDateTime.plusMinutes(timeType.getMinutes());
-                    preferredTimeRange = preferredDateTime.toLocalTime().toString()
-                            + "~" + endDateTime.toLocalTime().toString();
-                }
-            }
-
             return GuidePendingReservationResponseDTO.builder()
                     .reservationId(reservation.getId())
                     .member(MemberInfo.from(reservation.getMember()))
                     .createdAt(createdAt)
-                    .preferredDateOnly(preferredDateOnly)
-                    .preferredDayOfWeek(preferredDayOfWeek)
-                    .preferredTimeRange(preferredTimeRange)
+                    .preferredDateOnly(DateTimeUtil.toDateString(preferredDateTime))
+                    .preferredDayOfWeek(DateTimeUtil.toDayOfWeekDescription(preferredDateTime))
+                    .preferredTimeRange(DateTimeUtil.toTimeRange(preferredDateTime, timeType))
                     .status(reservation.getStatus())
                     .build();
         });

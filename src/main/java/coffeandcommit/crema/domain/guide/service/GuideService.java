@@ -11,8 +11,10 @@ import coffeandcommit.crema.domain.reservation.repository.ReservationRepository;
 import coffeandcommit.crema.domain.review.entity.Review;
 import coffeandcommit.crema.domain.review.repository.ReviewExperienceRepository;
 import coffeandcommit.crema.domain.review.repository.ReviewRepository;
+import coffeandcommit.crema.domain.guide.enums.TimeType;
 import coffeandcommit.crema.global.common.exception.BaseException;
 import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
+import coffeandcommit.crema.global.common.util.DateTimeUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.*;
@@ -24,7 +26,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.format.TextStyle;
+
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -236,24 +238,15 @@ public class GuideService {
         // 5. DTO 변환
         return reservations.map(reservation -> {
             LocalDateTime matchingTime = reservation.getMatchingTime();
-            String dateOnly = matchingTime != null ? matchingTime.toLocalDate().toString() : null;
-            String dayOfWeek = matchingTime != null
-                    ? matchingTime.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.KOREAN)
-                    : null;
-
-            String timeRange = null;
             TimeUnit timeUnit = reservation.getTimeUnit();
-            if (matchingTime != null && timeUnit != null && timeUnit.getTimeType() != null) {
-                LocalDateTime endTime = matchingTime.plusMinutes(timeUnit.getTimeType().getMinutes());
-                timeRange = matchingTime.toLocalTime().toString() + "-" + endTime.toLocalTime().toString();
-            }
+            TimeType timeType = (timeUnit != null) ? timeUnit.getTimeType() : null;
 
             return GuideThisWeekCoffeeChatResponseDTO.from(
                     reservation,
                     MemberInfo.from(reservation.getMember()),
-                    dateOnly,
-                    dayOfWeek,
-                    timeRange
+                    DateTimeUtil.toDateString(matchingTime),
+                    DateTimeUtil.toDayOfWeekDescription(matchingTime),
+                    DateTimeUtil.toTimeRange(matchingTime, timeType)
             );
         });
 
