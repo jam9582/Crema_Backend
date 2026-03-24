@@ -11,9 +11,9 @@
 | 3 | 코드 중복 | 날짜/시간 변환 유틸리티 클래스 추출 | HIGH | ✅ 완료 |
 | 4 | 코드 중복 | ChatTopic 조회/생성 패턴 공통 메서드 추출 | HIGH | ✅ 완료 |
 | 5 | 코드 중복 | 예약 매핑 로직 중복 제거 (GuideMeService) | HIGH | ✅ 완료 |
-| 6 | 긴 메서드 | GuideMeService 메서드 분리 (732줄) | HIGH | ⬜ 대기 |
-| 7 | 긴 메서드 | GuideService.getGuides() 분리 (74줄) | HIGH | ⬜ 대기 |
-| 8 | 긴 메서드 | ReservationService.createReservation() 분리 (91줄) | HIGH | ⬜ 대기 |
+| 6 | 긴 메서드 | GuideMeService 헬퍼 메서드 추출 (732→593줄) | HIGH | ✅ 완료 |
+| 7 | 긴 메서드 | GuideService 헬퍼 메서드 추출 | HIGH | ✅ 완료 |
+| 8 | 긴 메서드 | ReservationService.createReservation() — 단계별 구분 명확, 현상 유지 | HIGH | ⏭️ 스킵 |
 | 9 | 네이밍 | DTO 네이밍 통일 (MemberInfo, GuideDTO 등) | MEDIUM | ⬜ 대기 |
 | 10 | 네이밍 | 메서드명 통일 (register/create/set 혼용) | MEDIUM | ⬜ 대기 |
 | 11 | 예외 처리 | RuntimeException → BaseException 통일 (VideoCall) | HIGH | ⬜ 대기 |
@@ -125,6 +125,14 @@
   - MemberController, MemberCoffeeChatController
 - `@AuthenticationPrincipal` + null 체크 3줄 → `@LoginMemberId String memberId` 1줄로 축소
 - VideoCallController의 `RuntimeException` → `BaseException` 변경 (보안 개선 포함)
+
+### #6-7 긴 메서드 분리 — 헬퍼 메서드 추출 (2026-03-24)
+- **GuideMeService** (732→593줄):
+  - `findGuideByMemberId(String)` 헬퍼로 16곳의 가이드 조회 보일러플레이트 제거
+  - `buildCoffeeChatResponse(Guide)` 헬퍼로 `getMyCoffeeChat`/`registerGuideCoffeeChat` 응답 빌드 중복 제거
+- **GuideService**:
+  - `findGuideById(Long)` + `findAndValidateGuide(Long, String)` 헬퍼로 12곳의 조회+접근검증 보일러플레이트 제거
+- **#8 ReservationService.createReservation**: 91줄이나 단계별로 명확히 구분되어 있어 추가 분리 불필요
 
 ### #5 예약 매핑 로직 중복 제거 (2026-03-24)
 - `GuidePendingReservationResponseDTO`에 `from(Reservation)` 팩토리 메서드 추가

@@ -59,11 +59,7 @@ public class GuideService {
     @Transactional(readOnly = true)
     public GuideJobFieldResponseDTO getGuideJobField(Long guideId, String loginMemberId) {
 
-        // 1. 조회 대상 가이드 조회
-        Guide targetGuide = guideRepository.findById(guideId)
-                .orElseThrow(() -> new BaseException(ErrorStatus.GUIDE_NOT_FOUND));
-
-        validateAccess(targetGuide, loginMemberId);
+        Guide targetGuide = findAndValidateGuide(guideId, loginMemberId);
 
         // 3. 가이드 직무분야 조회
         GuideJobField guideJobField = guideJobFieldRepository.findByGuide(targetGuide)
@@ -77,11 +73,7 @@ public class GuideService {
     @Transactional(readOnly = true)
     public List<GuideChatTopicResponseDTO> getGuideChatTopics(Long guideId, String loginMemberId) {
 
-        // 1. 조회 대상 가이드 조회
-        Guide targetGuide = guideRepository.findById(guideId)
-                .orElseThrow(() -> new BaseException(ErrorStatus.GUIDE_NOT_FOUND));
-
-        validateAccess(targetGuide, loginMemberId);
+        Guide targetGuide = findAndValidateGuide(guideId, loginMemberId);
 
         // 3. 해당 가이드의 채팅 주제 조회
         return guideChatTopicRepository.findAllByGuideWithJoin(targetGuide).stream()
@@ -93,11 +85,7 @@ public class GuideService {
     @Transactional(readOnly = true)
     public List<GuideHashTagResponseDTO> getGuideHashTags(Long guideId, String loginMemberId) {
 
-        // 1. 조회 대상 가이드 조회
-        Guide targetGuide = guideRepository.findById(guideId)
-                .orElseThrow(() -> new BaseException(ErrorStatus.GUIDE_NOT_FOUND));
-
-        validateAccess(targetGuide, loginMemberId);
+        Guide targetGuide = findAndValidateGuide(guideId, loginMemberId);
 
 
         // 3. 해당 가이드의 해시태그 조회
@@ -110,11 +98,7 @@ public class GuideService {
     @Transactional(readOnly = true)
     public GuideScheduleResponseDTO getGuideSchedules(Long guideId, String loginMemberId) {
 
-        // 1. 조회 대상 가이드 조회
-        Guide targetGuide = guideRepository.findById(guideId)
-                .orElseThrow(() -> new BaseException(ErrorStatus.GUIDE_NOT_FOUND));
-
-        validateAccess(targetGuide, loginMemberId);
+        Guide targetGuide = findAndValidateGuide(guideId, loginMemberId);
 
         // 3. 가이드의 스케줄 전체 조회
         List<GuideSchedule> schedules = guideScheduleRepository.findByGuide(targetGuide);
@@ -127,11 +111,7 @@ public class GuideService {
     @Transactional(readOnly = true)
     public GuideExperienceDetailResponseDTO getGuideExperienceDetails(Long guideId, String loginMemberId) {
 
-        // 1. 조회 대상 가이드 조회
-        Guide targetGuide = guideRepository.findById(guideId)
-                .orElseThrow(() -> new BaseException(ErrorStatus.GUIDE_NOT_FOUND));
-
-        validateAccess(targetGuide, loginMemberId);
+        Guide targetGuide = findAndValidateGuide(guideId, loginMemberId);
 
         // 3. 가이드 경험 소주제 조회
         ExperienceDetail experienceDetail = experienceDetailRepository.findByGuide(targetGuide)
@@ -145,11 +125,7 @@ public class GuideService {
     @Transactional(readOnly = true)
     public GuideExperienceResponseDTO getGuideExperiences(Long guideId, String loginMemberId) {
 
-        // 1. 조회 대상 가이드 조회
-        Guide targetGuide = guideRepository.findById(guideId)
-                .orElseThrow(() -> new BaseException(ErrorStatus.GUIDE_NOT_FOUND));
-
-        validateAccess(targetGuide, loginMemberId);
+        Guide targetGuide = findAndValidateGuide(guideId, loginMemberId);
 
         List<ExperienceGroup> experienceGroups = experienceGroupRepository.findByGuide(targetGuide);
 
@@ -160,11 +136,7 @@ public class GuideService {
     @Transactional(readOnly = true)
     public GuideCoffeeChatResponseDTO getGuideCoffeeChat(Long guideId, String loginMemberId) {
 
-        // 1. 조회 대상 가이드 조회
-        Guide targetGuide = guideRepository.findById(guideId)
-                .orElseThrow(() -> new BaseException(ErrorStatus.GUIDE_NOT_FOUND));
-
-        validateAccess(targetGuide, loginMemberId);
+        Guide targetGuide = findAndValidateGuide(guideId, loginMemberId);
 
         // 3. 태그 조회
         List<GuideHashTagResponseDTO> tags = hashTagRepository.findByGuide(targetGuide).stream()
@@ -208,9 +180,7 @@ public class GuideService {
     @Transactional(readOnly = true)
     public Page<GuideThisWeekCoffeeChatResponseDTO> getThisWeekCoffeeChats(Long guideId, String loginMemberId, Pageable pageable) {
 
-        // 1. 로그인 멤버의 가이드 조회
-        Guide guide = guideRepository.findById(guideId)
-                .orElseThrow(() -> new BaseException(ErrorStatus.GUIDE_NOT_FOUND));
+        Guide guide = findGuideById(guideId);
 
         // 2. 본인 검증 (보안상 이중 체크)
         if (!guide.getMember().getId().equals(loginMemberId)) {
@@ -256,11 +226,7 @@ public class GuideService {
     @Transactional(readOnly = true)
     public CoffeeChatStatsResponseDTO getCoffeeChatStats(Long guideId, String loginMemberId) {
 
-        // 1. 조회 대상 가이드 조회
-        Guide targetGuide = guideRepository.findById(guideId)
-                .orElseThrow(() -> new BaseException(ErrorStatus.GUIDE_NOT_FOUND));
-
-        validateAccess(targetGuide, loginMemberId);
+        Guide targetGuide = findAndValidateGuide(guideId, loginMemberId);
 
         // 3. 총 커피챗 완료 횟수
         Long totalCoffeeChats = reservationRepository.countByGuideAndStatus(targetGuide, Status.COMPLETED);
@@ -284,11 +250,7 @@ public class GuideService {
     @Transactional(readOnly = true)
     public List<GuideExperienceEvaluationResponseDTO> getGuideExperienceEvaluations(Long guideId, String loginMemberId) {
 
-        // 1. 조회 대상 가이드 조회
-        Guide targetGuide = guideRepository.findById(guideId)
-                .orElseThrow(() -> new BaseException(ErrorStatus.GUIDE_NOT_FOUND));
-
-        validateAccess(targetGuide, loginMemberId);
+        Guide targetGuide = findAndValidateGuide(guideId, loginMemberId);
 
         // 2. 가이드의 경험 대주제 목록 조회
         List<ExperienceGroup> experienceGroups = experienceGroupRepository.findByGuide(targetGuide);
@@ -314,11 +276,7 @@ public class GuideService {
     @Transactional(readOnly = true)
     public Page<GuideReviewResponseDTO> getGuideReviews(Long guideId, String loginMemberId, Pageable pageable) {
 
-        // 1. 조회 대상 가이드 조회
-        Guide targetGuide = guideRepository.findById(guideId)
-                .orElseThrow(() -> new BaseException(ErrorStatus.GUIDE_NOT_FOUND));
-
-        validateAccess(targetGuide, loginMemberId);
+        Guide targetGuide = findAndValidateGuide(guideId, loginMemberId);
 
         // 2. 리뷰 페이징 조회
         Page<Review> reviewPage = reviewRepository.findByReservation_GuideOrderByCreatedAtDesc(targetGuide, pageable);
@@ -347,11 +305,7 @@ public class GuideService {
     @Transactional(readOnly = true)
     public GuideProfileResponseDTO getGuideProfile(Long guideId, String loginMemberId) {
 
-        // 1. 조회 대상 가이드 조회
-        Guide targetGuide = guideRepository.findById(guideId)
-                .orElseThrow(() -> new BaseException(ErrorStatus.GUIDE_NOT_FOUND));
-
-        validateAccess(targetGuide, loginMemberId);
+        Guide targetGuide = findAndValidateGuide(guideId, loginMemberId);
 
         // 2. 직무분야 → GuideJobFieldResponseDTO 변환
         GuideJobField guideJobField = targetGuide.getGuideJobField();
@@ -367,6 +321,19 @@ public class GuideService {
                 targetGuide.getWorkingPeriod(), // 엔티티 필드 그대로 사용
                 jobFieldDTO
         );
+    }
+
+    // === Private Helper Methods ===
+
+    private Guide findGuideById(Long guideId) {
+        return guideRepository.findById(guideId)
+                .orElseThrow(() -> new BaseException(ErrorStatus.GUIDE_NOT_FOUND));
+    }
+
+    private Guide findAndValidateGuide(Long guideId, String loginMemberId) {
+        Guide guide = findGuideById(guideId);
+        validateAccess(guide, loginMemberId);
+        return guide;
     }
 
     /* 가이드 목록 조회 (enum 기반 필터) */
