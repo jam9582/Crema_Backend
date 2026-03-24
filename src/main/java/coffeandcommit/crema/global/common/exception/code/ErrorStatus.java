@@ -75,6 +75,11 @@ public enum ErrorStatus implements BaseCode {
     TOKEN_REFRESH_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "토큰 갱신에 실패했습니다."),
     AUTO_RECONNECT_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "자동 재연결에 실패했습니다."),
     OPENVIDU_CONNECTION_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "OpenVidu 서버에 연결할 수 없습니다."),
+    SESSION_LEAVE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "세션 나가기에 실패했습니다."),
+    SESSION_CLOSE_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "세션 종료 처리 중 오류가 발생했습니다."),
+    SCREEN_SHARE_START_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "화면공유 시작에 실패했습니다."),
+    SCREEN_SHARE_STOP_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "화면공유 중지에 실패했습니다."),
+    OPENVIDU_RETRY_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "OpenVidu 재시도에 실패했습니다."),
 
     // Chat
     CHAT_NOT_FOUND(HttpStatus.NOT_FOUND, "채팅 기록을 찾을 수 없습니다."),

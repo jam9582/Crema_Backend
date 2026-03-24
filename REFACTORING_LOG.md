@@ -14,10 +14,10 @@
 | 6 | 긴 메서드 | GuideMeService 헬퍼 메서드 추출 (732→593줄) | HIGH | ✅ 완료 |
 | 7 | 긴 메서드 | GuideService 헬퍼 메서드 추출 | HIGH | ✅ 완료 |
 | 8 | 긴 메서드 | ReservationService.createReservation() — 단계별 구분 명확, 현상 유지 | HIGH | ⏭️ 스킵 |
-| 9 | 네이밍 | DTO 네이밍 통일 (MemberInfo, GuideDTO 등) | MEDIUM | ⬜ 대기 |
-| 10 | 네이밍 | 메서드명 통일 (register/create/set 혼용) | MEDIUM | ⬜ 대기 |
-| 11 | 예외 처리 | RuntimeException → BaseException 통일 (VideoCall) | HIGH | ⬜ 대기 |
-| 12 | 예외 처리 | IllegalArgumentException → 도메인 예외 통일 (Member) | MEDIUM | ⬜ 대기 |
+| 9 | 네이밍 | DTO 네이밍 — 의미적 구분 존재, 현상 유지 | MEDIUM | ⏭️ 스킵 |
+| 10 | 네이밍 | 메서드명 — register(프로필)/create(리소스) 구분 유지 | MEDIUM | ⏭️ 스킵 |
+| 11 | 예외 처리 | RuntimeException → BaseException 통일 (VideoCall) | HIGH | ✅ 완료 |
+| 12 | 예외 처리 | IllegalArgumentException — 엔티티 guard, 서비스에서 catch 처리 중 | MEDIUM | ⏭️ 스킵 |
 | 13 | 예외 처리 | 미완성 에러 코드 구현 (ReservationService 주석) | MEDIUM | ⬜ 대기 |
 | 14 | 아키텍처 | 컨트롤러 내 비즈니스 로직 서비스로 이동 | MEDIUM | ⬜ 대기 |
 | 15 | 아키텍처 | 파일 업로드 로직 서비스 분리 (MemberService, ReservationService) | MEDIUM | ⬜ 대기 |
@@ -125,6 +125,14 @@
   - MemberController, MemberCoffeeChatController
 - `@AuthenticationPrincipal` + null 체크 3줄 → `@LoginMemberId String memberId` 1줄로 축소
 - VideoCallController의 `RuntimeException` → `BaseException` 변경 (보안 개선 포함)
+
+### #11 RuntimeException → BaseException 통일 (2026-03-24)
+- 프로덕션 코드의 RuntimeException 7곳을 BaseException으로 변환
+  - `VideoCallService.java` — 참가자 조회, 세션 나가기, 세션 종료 (3곳)
+  - `BasicVideoCallService.java` — 회원 조회, OpenVidu 연결, 화면공유 시작/중지 (4곳)
+  - `OpenViduRetryHelper.java` — 재시도 실패, 인터럽트 (2곳)
+- 새 ErrorStatus 추가: SESSION_LEAVE_FAILED, SESSION_CLOSE_FAILED, SCREEN_SHARE_START/STOP_FAILED, OPENVIDU_RETRY_FAILED
+- 테스트 서비스(BasicVideoCallTestService)는 대상 제외
 
 ### #6-7 긴 메서드 분리 — 헬퍼 메서드 추출 (2026-03-24)
 - **GuideMeService** (732→593줄):

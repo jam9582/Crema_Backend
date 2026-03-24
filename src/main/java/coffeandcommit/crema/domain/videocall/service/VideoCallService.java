@@ -12,6 +12,8 @@ import coffeandcommit.crema.domain.videocall.dto.response.SessionStatusResponse;
 import coffeandcommit.crema.domain.videocall.entity.Participant;
 import coffeandcommit.crema.domain.videocall.entity.VideoSession;
 import coffeandcommit.crema.domain.videocall.exception.*;
+import coffeandcommit.crema.global.common.exception.BaseException;
+import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
 import coffeandcommit.crema.domain.videocall.repository.VideoSessionRepository;
 import coffeandcommit.crema.domain.reservation.enums.Status;
 import coffeandcommit.crema.domain.videocall.dto.request.ChatHistorySaveRequest;
@@ -279,7 +281,7 @@ public class VideoCallService {
                 // Participant 정보 조회
                 Participant participant = participantRepository
                         .findByVideoSession_SessionIdAndUsername(sessionId, username)
-                        .orElseThrow(() -> new RuntimeException("참가자 정보를 찾을 수 없습니다: sessionId=" + sessionId + ", username=" + username));
+                        .orElseThrow(() -> new BaseException(ErrorStatus.PARTICIPANT_NOT_FOUND));
                 
                 // OpenVidu 세션에서 나가기만 함
                 try {
@@ -289,7 +291,7 @@ public class VideoCallService {
                 } catch (Exception e) {
                     log.error("ROOKIE 세션 나가기 실패: sessionId={}, username={}, error={}", 
                             sessionId, username, e.getMessage());
-                    throw new RuntimeException("세션 나가기 실패: " + e.getMessage(), e);
+                    throw new BaseException(ErrorStatus.SESSION_LEAVE_FAILED);
                 }
                 return; // 채팅 저장이나 예약 완료 없이 종료
             }
@@ -345,7 +347,7 @@ public class VideoCallService {
             throw e;
         } catch (Exception e) {
             log.error("세션 종료 처리 실패: sessionId={}, username={}", sessionId, username, e);
-            throw new RuntimeException("세션 종료 처리 중 오류 - 세션 ID: " + sessionId + ", 사용자: " + username + ", 원인: " + e.getMessage(), e);
+            throw new BaseException(ErrorStatus.SESSION_CLOSE_FAILED);
         }
     }
 

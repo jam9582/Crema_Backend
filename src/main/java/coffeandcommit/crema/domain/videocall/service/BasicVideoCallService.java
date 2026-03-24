@@ -4,6 +4,8 @@ import coffeandcommit.crema.domain.member.entity.Member;
 import coffeandcommit.crema.domain.member.repository.MemberRepository;
 import coffeandcommit.crema.domain.videocall.entity.VideoSession;
 import coffeandcommit.crema.domain.videocall.exception.*;
+import coffeandcommit.crema.global.common.exception.BaseException;
+import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
 import coffeandcommit.crema.domain.videocall.repository.ParticipantRepository;
 import coffeandcommit.crema.domain.videocall.repository.VideoSessionRepository;
 import coffeandcommit.crema.domain.videocall.entity.Participant;
@@ -465,7 +467,7 @@ public class BasicVideoCallService {
                 log.info("[SESSION-JOIN]   - 조회 시간: {}ms", memberElapsedTime);
                 log.info("[SESSION-JOIN]   - 조회 결과: 회원 없음");
                 log.info("[SESSION-JOIN]   - 확인사항: 회원가입 여부, 계정 삭제 여부");
-                throw new RuntimeException("회원 정보를 찾을 수 없습니다: " + userName);
+                throw new BaseException(ErrorStatus.MEMBER_NOT_FOUND);
             }
             
             Member member = byNicknameAndIsDeletedFalse.get();
@@ -871,7 +873,7 @@ public class BasicVideoCallService {
             return openVidu.getActiveSessions();
         } catch (Exception e) {
             log.error("활성 세션 목록 조회 실패: {}", e.getMessage());
-            throw new RuntimeException("OpenVidu 서버 연결 실패: " + e.getMessage());
+            throw new BaseException(ErrorStatus.OPENVIDU_CONNECTION_FAILED);
         }
     }
 
@@ -913,7 +915,7 @@ public class BasicVideoCallService {
         } catch (Exception e) {
             log.error("화면공유 시작 실패: sessionId={}, connectionId={}, error={}", 
                      sessionId, connectionId, e.getMessage());
-            throw new RuntimeException("화면공유 시작에 실패했습니다: " + e.getMessage());
+            throw new BaseException(ErrorStatus.SCREEN_SHARE_START_FAILED);
         }
     }
 
@@ -946,7 +948,7 @@ public class BasicVideoCallService {
         } catch (Exception e) {
             log.error("화면공유 중지 실패: sessionId={}, connectionId={}, error={}", 
                      sessionId, connectionId, e.getMessage());
-            throw new RuntimeException("화면공유 중지에 실패했습니다: " + e.getMessage());
+            throw new BaseException(ErrorStatus.SCREEN_SHARE_STOP_FAILED);
         }
     }
 

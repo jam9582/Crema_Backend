@@ -1,5 +1,7 @@
 package coffeandcommit.crema.domain.videocall.util;
 
+import coffeandcommit.crema.global.common.exception.BaseException;
+import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -113,7 +115,7 @@ public class OpenViduRetryHelper {
                         log.info("[RETRY]   - 작업: '{}'", operation);
                         log.info("[RETRY]   - 완료된 시도: {}/{}", attempt, maxAttempts);
                         log.info("[RETRY]   - 총 소요 시간: {}ms", totalElapsedTime);
-                        throw new RuntimeException("재시도 중 인터럽트 발생: " + operation, ie);
+                        throw new BaseException(ErrorStatus.OPENVIDU_RETRY_FAILED);
                     }
                 } else {
                     log.info("[RETRY] 모든 재시도 시도 완료 - 최종 실패");
@@ -161,14 +163,7 @@ public class OpenViduRetryHelper {
         log.info("[RETRY] =============================================");
         
         // 최종 실패 시 예외 발생
-        String errorMessage = String.format("작업 최종 실패 - 작업: %s, 시도횟수: %d, 총시간: %dms", 
-                operation, maxAttempts, totalElapsedTime);
-        
-        if (lastException != null) {
-            throw new RuntimeException(errorMessage, lastException);
-        } else {
-            throw new RuntimeException(errorMessage);
-        }
+        throw new BaseException(ErrorStatus.OPENVIDU_RETRY_FAILED);
     }
     
     /**
