@@ -90,7 +90,6 @@ public class ReservationService {
         // 3. Survey 엔티티생성
         var surveyReq = reservationRequestDTO.getSurvey();
         if (surveyReq == null || surveyReq.getPreferredDate() == null) {
-            // 적절한에러코드로교체필요: 예) ErrorStatus.INVALID_SURVEY
             throw new BaseException(ErrorStatus.INVALID_SURVEY);
         }
         Survey survey = Survey.builder()

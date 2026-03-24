@@ -1,6 +1,6 @@
 # Crema Backend 리팩토링 로그
 
-> 최종 업데이트: 2026-03-23
+> 최종 업데이트: 2026-03-24
 
 ## 리팩토링 진행 상태
 
@@ -18,14 +18,14 @@
 | 10 | 네이밍 | 메서드명 — register(프로필)/create(리소스) 구분 유지 | MEDIUM | ⏭️ 스킵 |
 | 11 | 예외 처리 | RuntimeException → BaseException 통일 (VideoCall) | HIGH | ✅ 완료 |
 | 12 | 예외 처리 | IllegalArgumentException — 엔티티 guard, 서비스에서 catch 처리 중 | MEDIUM | ⏭️ 스킵 |
-| 13 | 예외 처리 | 미완성 에러 코드 구현 (ReservationService 주석) | MEDIUM | ⬜ 대기 |
-| 14 | 아키텍처 | 컨트롤러 내 비즈니스 로직 서비스로 이동 | MEDIUM | ⬜ 대기 |
-| 15 | 아키텍처 | 파일 업로드 로직 서비스 분리 (MemberService, ReservationService) | MEDIUM | ⬜ 대기 |
-| 16 | 데드 코드 | Survey 엔티티 중복 제거 (survey vs reservation 패키지) | LOW | ⬜ 대기 |
-| 17 | 보안 | DebugController/TestAuthController 프로덕션 차단 확인 | CRITICAL | ⬜ 대기 |
-| 18 | 보안 | CORS 설정 검증 | CRITICAL | ⬜ 대기 |
-| 19 | 엔티티 | Reservation 상태 전이 검증 로직 추가 | MEDIUM | ⬜ 대기 |
-| 20 | 설정 | 매직 넘버 상수/설정 추출 (페이지 크기, 제한값 등) | LOW | ⬜ 대기 |
+| 13 | 예외 처리 | 미완성 에러 코드 주석 정리 (INVALID_SURVEY 이미 사용 중) | MEDIUM | ✅ 완료 |
+| 14 | 아키텍처 | 컨트롤러 validation — 최소한의 null 체크, 현상 유지 | MEDIUM | ⏭️ 스킵 |
+| 15 | 아키텍처 | 파일 업로드 — 트랜잭션 일관성상 서비스에 유지 적절 | MEDIUM | ⏭️ 스킵 |
+| 16 | 데드 코드 | Survey 엔티티 중복 제거 — domain/survey/ 패키지 삭제 | LOW | ✅ 완료 |
+| 17 | 보안 | DebugController/TestAuthController — @Profile({"local","dev"})로 차단 확인 | CRITICAL | ✅ 완료 |
+| 18 | 보안 | CORS 설정 — allowedOriginPatterns 적절, 검증 완료 | CRITICAL | ✅ 완료 |
+| 19 | 엔티티 | Reservation 상태 전이 — decideReservation에서 PENDING→CONFIRMED/CANCELLED만 허용 | MEDIUM | ⏭️ 스킵 |
+| 20 | 설정 | 매직 넘버 — 문맥상 명확, ErrorStatus 메시지로 설명됨 | LOW | ⏭️ 스킵 |
 
 ---
 
@@ -125,6 +125,12 @@
   - MemberController, MemberCoffeeChatController
 - `@AuthenticationPrincipal` + null 체크 3줄 → `@LoginMemberId String memberId` 1줄로 축소
 - VideoCallController의 `RuntimeException` → `BaseException` 변경 (보안 개선 포함)
+
+### #13, #16-18 예외주석 정리, 데드코드 삭제, 보안 검증 (2026-03-24)
+- #13: `ReservationService`의 미완성 에러코드 주석 제거 (INVALID_SURVEY 이미 사용 중)
+- #16: `domain/survey/` 패키지 삭제 — `@Entity` 주석 처리된 미사용 Survey 클래스
+- #17: DebugController/TestAuthController `@Profile({"local","dev"})` 적용 확인
+- #18: CORS `allowedOriginPatterns` + `allowCredentials(true)` 적절 구성 확인
 
 ### #11 RuntimeException → BaseException 통일 (2026-03-24)
 - 프로덕션 코드의 RuntimeException 7곳을 BaseException으로 변환
