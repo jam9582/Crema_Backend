@@ -10,7 +10,7 @@
 | 2 | 인증 중복 | 컨트롤러 인증 체크 중복 제거 (30+ 곳) | HIGH | ✅ 완료 |
 | 3 | 코드 중복 | 날짜/시간 변환 유틸리티 클래스 추출 | HIGH | ✅ 완료 |
 | 4 | 코드 중복 | ChatTopic 조회/생성 패턴 공통 메서드 추출 | HIGH | ✅ 완료 |
-| 5 | 코드 중복 | 예약 매핑 로직 중복 제거 (GuideMeService) | HIGH | ⬜ 대기 |
+| 5 | 코드 중복 | 예약 매핑 로직 중복 제거 (GuideMeService) | HIGH | ✅ 완료 |
 | 6 | 긴 메서드 | GuideMeService 메서드 분리 (732줄) | HIGH | ⬜ 대기 |
 | 7 | 긴 메서드 | GuideService.getGuides() 분리 (74줄) | HIGH | ⬜ 대기 |
 | 8 | 긴 메서드 | ReservationService.createReservation() 분리 (91줄) | HIGH | ⬜ 대기 |
@@ -125,6 +125,13 @@
   - MemberController, MemberCoffeeChatController
 - `@AuthenticationPrincipal` + null 체크 3줄 → `@LoginMemberId String memberId` 1줄로 축소
 - VideoCallController의 `RuntimeException` → `BaseException` 변경 (보안 개선 포함)
+
+### #5 예약 매핑 로직 중복 제거 (2026-03-24)
+- `GuidePendingReservationResponseDTO`에 `from(Reservation)` 팩토리 메서드 추가
+  - Survey/TimeUnit null 안전 처리 + DateTimeUtil 변환 로직 DTO로 이동
+- `GuideMeService.getPendingReservations()` — 20줄 → 메서드 레퍼런스 1줄
+- `GuideMeService.getAllReservations()` — 20줄 → 메서드 레퍼런스 1줄
+- GuideMeService에서 불필요 import 제거 (TimeType, Survey, DateTimeUtil, LocalDateTime)
 
 ### #4 ChatTopic 조회/생성 패턴 공통화 (2026-03-23)
 - `ChatTopicService` 생성 (`globalTag/service/ChatTopicService.java`)

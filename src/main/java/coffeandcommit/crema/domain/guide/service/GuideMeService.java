@@ -8,10 +8,8 @@ import coffeandcommit.crema.domain.globalTag.service.ChatTopicService;
 import coffeandcommit.crema.domain.guide.dto.request.*;
 import coffeandcommit.crema.domain.guide.dto.response.*;
 import coffeandcommit.crema.domain.guide.entity.*;
-import coffeandcommit.crema.domain.guide.enums.TimeType;
 import coffeandcommit.crema.domain.guide.repository.*;
 import coffeandcommit.crema.domain.reservation.entity.Reservation;
-import coffeandcommit.crema.domain.reservation.entity.Survey;
 import coffeandcommit.crema.domain.reservation.enums.Status;
 import coffeandcommit.crema.domain.reservation.repository.ReservationRepository;
 import coffeandcommit.crema.domain.review.entity.Review;
@@ -19,7 +17,6 @@ import coffeandcommit.crema.domain.review.repository.ReviewRepository;
 import coffeandcommit.crema.domain.review.repository.ReviewExperienceRepository;
 import coffeandcommit.crema.global.common.exception.BaseException;
 import coffeandcommit.crema.global.common.exception.code.ErrorStatus;
-import coffeandcommit.crema.global.common.util.DateTimeUtil;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +28,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.util.HtmlUtils;
 
 
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
@@ -561,28 +557,7 @@ public class GuideMeService {
         List<Reservation> pendingReservations = reservationRepository.findByGuideAndStatus(guide, Status.PENDING);
 
         return pendingReservations.stream()
-                .map(reservation -> {
-                    String createdAt = reservation.getCreatedAt() != null
-                            ? reservation.getCreatedAt().toString()
-                            : null;
-
-                    // survey, timeUnit null 안전하게 처리
-                    Survey survey = reservation.getSurvey();
-                    LocalDateTime preferredDateTime = (survey != null) ? survey.getPreferredDate() : null;
-
-                    TimeUnit timeUnit = reservation.getTimeUnit();
-                    TimeType timeType = (timeUnit != null) ? timeUnit.getTimeType() : null;
-
-                    return GuidePendingReservationResponseDTO.builder()
-                            .reservationId(reservation.getId())
-                            .member(MemberInfo.from(reservation.getMember()))
-                            .createdAt(createdAt)
-                            .preferredDateOnly(DateTimeUtil.toDateString(preferredDateTime))
-                            .preferredDayOfWeek(DateTimeUtil.toDayOfWeekDescription(preferredDateTime))
-                            .preferredTimeRange(DateTimeUtil.toTimeRange(preferredDateTime, timeType))
-                            .status(reservation.getStatus())
-                            .build();
-                })
+                .map(GuidePendingReservationResponseDTO::from)
                 .toList();
     }
 
@@ -608,28 +583,7 @@ public class GuideMeService {
 
         Page<Reservation> reservations = reservationRepository.findByGuide(guide, pageable);
 
-        return reservations.map(reservation -> {
-            String createdAt = (reservation.getCreatedAt() != null)
-                    ? reservation.getCreatedAt().toString()
-                    : null;
-
-            // survey, timeUnit null 안전 처리
-            Survey survey = reservation.getSurvey();
-            LocalDateTime preferredDateTime = (survey != null) ? survey.getPreferredDate() : null;
-
-            TimeUnit timeUnit = reservation.getTimeUnit();
-            TimeType timeType = (timeUnit != null) ? timeUnit.getTimeType() : null;
-
-            return GuidePendingReservationResponseDTO.builder()
-                    .reservationId(reservation.getId())
-                    .member(MemberInfo.from(reservation.getMember()))
-                    .createdAt(createdAt)
-                    .preferredDateOnly(DateTimeUtil.toDateString(preferredDateTime))
-                    .preferredDayOfWeek(DateTimeUtil.toDayOfWeekDescription(preferredDateTime))
-                    .preferredTimeRange(DateTimeUtil.toTimeRange(preferredDateTime, timeType))
-                    .status(reservation.getStatus())
-                    .build();
-        });
+        return reservations.map(GuidePendingReservationResponseDTO::from);
     }
 
     /* 내(가이드 본인) 리뷰 목록 조회 */
