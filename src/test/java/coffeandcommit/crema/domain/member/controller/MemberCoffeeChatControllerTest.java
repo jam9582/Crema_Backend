@@ -50,7 +50,7 @@ class MemberCoffeeChatControllerTest {
 
     private MockMvc mockMvc;
     private ObjectMapper objectMapper;
-    private UserDetails testUserDetails;
+    private String testMemberId;
     private MemberChatTopicRequest testChatTopicRequest;
     private List<MemberChatTopicResponse> testChatTopicResponses;
     private MemberJobFieldRequest testJobFieldRequest;
@@ -63,7 +63,7 @@ class MemberCoffeeChatControllerTest {
         objectMapper = new ObjectMapper();
 
         // 테스트 사용자 설정
-        testUserDetails = new User("testMemberId", "password", Collections.emptyList());
+        testMemberId = "testMemberId";
 
         // 커피챗 주제 테스트 데이터
         testChatTopicRequest = MemberChatTopicRequest.builder()
@@ -132,7 +132,7 @@ class MemberCoffeeChatControllerTest {
 
             // when
             ApiResponse<List<MemberChatTopicResponse>> response =
-                    memberCoffeeChatController.registerChatTopics(testChatTopicRequest, testUserDetails);
+                    memberCoffeeChatController.registerChatTopics(testChatTopicRequest, testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -152,7 +152,7 @@ class MemberCoffeeChatControllerTest {
                     .willThrow(new BaseException(ErrorStatus.MEMBER_NOT_FOUND));
 
             // when & then
-            assertThatThrownBy(() -> memberCoffeeChatController.registerChatTopics(testChatTopicRequest, testUserDetails))
+            assertThatThrownBy(() -> memberCoffeeChatController.registerChatTopics(testChatTopicRequest, testMemberId))
                     .isInstanceOf(BaseException.class)
                     .hasFieldOrPropertyWithValue("errorCode", ErrorStatus.MEMBER_NOT_FOUND);
 
@@ -168,7 +168,7 @@ class MemberCoffeeChatControllerTest {
 
             // when
             ApiResponse<List<MemberChatTopicResponse>> response =
-                    memberCoffeeChatController.getChatTopics(testUserDetails);
+                    memberCoffeeChatController.getChatTopics(testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -188,7 +188,7 @@ class MemberCoffeeChatControllerTest {
 
             // when
             ApiResponse<List<MemberChatTopicResponse>> response =
-                    memberCoffeeChatController.getChatTopics(testUserDetails);
+                    memberCoffeeChatController.getChatTopics(testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -213,7 +213,7 @@ class MemberCoffeeChatControllerTest {
 
             // when
             ApiResponse<MemberJobFieldResponse> response =
-                    memberCoffeeChatController.registerJobField(testJobFieldRequest, testUserDetails);
+                    memberCoffeeChatController.registerJobField(testJobFieldRequest, testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -243,7 +243,7 @@ class MemberCoffeeChatControllerTest {
 
             // when
             ApiResponse<MemberJobFieldResponse> response =
-                    memberCoffeeChatController.registerJobField(undefinedRequest, testUserDetails);
+                    memberCoffeeChatController.registerJobField(undefinedRequest, testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -262,7 +262,7 @@ class MemberCoffeeChatControllerTest {
 
             // when
             ApiResponse<MemberJobFieldResponse> response =
-                    memberCoffeeChatController.getJobField(testUserDetails);
+                    memberCoffeeChatController.getJobField(testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -281,7 +281,7 @@ class MemberCoffeeChatControllerTest {
                     .willThrow(new BaseException(ErrorStatus.MEMBER_NOT_FOUND));
 
             // when & then
-            assertThatThrownBy(() -> memberCoffeeChatController.getJobField(testUserDetails))
+            assertThatThrownBy(() -> memberCoffeeChatController.getJobField(testMemberId))
                     .isInstanceOf(BaseException.class)
                     .hasFieldOrPropertyWithValue("errorCode", ErrorStatus.MEMBER_NOT_FOUND);
 
@@ -303,7 +303,7 @@ class MemberCoffeeChatControllerTest {
 
             // when
             ApiResponse<List<MemberCoffeeChatResponse>> response =
-                    memberCoffeeChatController.getPendingReservations(testUserDetails);
+                    memberCoffeeChatController.getPendingReservations(testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -326,7 +326,7 @@ class MemberCoffeeChatControllerTest {
 
             // when
             ApiResponse<List<MemberCoffeeChatResponse>> response =
-                    memberCoffeeChatController.getConfirmedReservations(testUserDetails);
+                    memberCoffeeChatController.getConfirmedReservations(testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -349,7 +349,7 @@ class MemberCoffeeChatControllerTest {
 
             // when
             ApiResponse<List<MemberCoffeeChatResponse>> response =
-                    memberCoffeeChatController.getCompletedReservations(testUserDetails);
+                    memberCoffeeChatController.getCompletedReservations(testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -370,7 +370,7 @@ class MemberCoffeeChatControllerTest {
 
             // when
             ApiResponse<List<MemberCoffeeChatResponse>> response =
-                    memberCoffeeChatController.getCancelledReservations(testUserDetails);
+                    memberCoffeeChatController.getCancelledReservations(testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -390,7 +390,7 @@ class MemberCoffeeChatControllerTest {
 
             // when
             ApiResponse<List<MemberCoffeeChatResponse>> response =
-                    memberCoffeeChatController.getAllReservations(testUserDetails);
+                    memberCoffeeChatController.getAllReservations(testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -410,10 +410,10 @@ class MemberCoffeeChatControllerTest {
             given(memberCoffeeChatService.getAllReservations("invalidMemberId"))
                     .willThrow(new BaseException(ErrorStatus.MEMBER_NOT_FOUND));
 
-            UserDetails invalidUserDetails = new User("invalidMemberId", "password", Collections.emptyList());
+            String invalidMemberId = "invalidMemberId";
 
             // when & then
-            assertThatThrownBy(() -> memberCoffeeChatController.getAllReservations(invalidUserDetails))
+            assertThatThrownBy(() -> memberCoffeeChatController.getAllReservations(invalidMemberId))
                     .isInstanceOf(BaseException.class)
                     .hasFieldOrPropertyWithValue("errorCode", ErrorStatus.MEMBER_NOT_FOUND);
 
@@ -438,7 +438,7 @@ class MemberCoffeeChatControllerTest {
 
             // when
             ApiResponse<List<MemberChatTopicResponse>> response =
-                    memberCoffeeChatController.registerChatTopics(emptyRequest, testUserDetails);
+                    memberCoffeeChatController.registerChatTopics(emptyRequest, testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -466,7 +466,7 @@ class MemberCoffeeChatControllerTest {
 
             // when
             ApiResponse<MemberJobFieldResponse> response =
-                    memberCoffeeChatController.registerJobField(nullRequest, testUserDetails);
+                    memberCoffeeChatController.registerJobField(nullRequest, testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -485,7 +485,7 @@ class MemberCoffeeChatControllerTest {
 
             // when
             ApiResponse<List<MemberCoffeeChatResponse>> response =
-                    memberCoffeeChatController.getAllReservations(testUserDetails);
+                    memberCoffeeChatController.getAllReservations(testMemberId);
 
             // then
             assertThat(response).isNotNull();

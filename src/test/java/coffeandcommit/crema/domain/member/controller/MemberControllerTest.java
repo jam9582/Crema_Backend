@@ -49,7 +49,7 @@ class MemberControllerTest {
     private MemberResponse testMemberResponse;
     private MemberPublicResponse testMemberPublicResponse;
     private MemberUpgradeResponse testMemberUpgradeResponse;
-    private UserDetails testUserDetails;
+    private String testMemberId;
 
     @BeforeEach
     void setUp() {
@@ -84,7 +84,7 @@ class MemberControllerTest {
                 .certificationPdfUrl("https://example.com/cert.pdf")
                 .build();
 
-        testUserDetails = new User("testId", "password", Collections.emptyList());
+        testMemberId = "testId";
     }
 
     @Nested
@@ -150,7 +150,7 @@ class MemberControllerTest {
             given(memberService.getMyInfo("testId")).willReturn(testMemberResponse);
 
             // when
-            ApiResponse<MemberResponse> response = memberController.getMyInfo(testUserDetails);
+            ApiResponse<MemberResponse> response = memberController.getMyInfo(testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -184,7 +184,7 @@ class MemberControllerTest {
 
             // when
             ApiResponse<MemberResponse> response = memberController.updateMyProfileInfo(
-                    "newNickname", "새로운 설명", "new@example.com", testUserDetails);
+                    "newNickname", "새로운 설명", "new@example.com", testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -209,7 +209,7 @@ class MemberControllerTest {
 
             // when
             ApiResponse<MemberResponse> response = memberController.updateMyProfileInfo(
-                    "newNickname", null, null, testUserDetails);
+                    "newNickname", null, null, testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -228,7 +228,7 @@ class MemberControllerTest {
 
             // when & then
             assertThatThrownBy(() -> memberController.updateMyProfileInfo(
-                    "duplicateNickname", null, null, testUserDetails))
+                    "duplicateNickname", null, null, testMemberId))
                     .isInstanceOf(BaseException.class)
                     .hasFieldOrPropertyWithValue("errorCode", ErrorStatus.NICKNAME_DUPLICATED);
 
@@ -244,7 +244,7 @@ class MemberControllerTest {
 
             // when & then
             assertThatThrownBy(() -> memberController.updateMyProfileInfo(
-                    "a", null, null, testUserDetails))
+                    "a", null, null, testMemberId))
                     .isInstanceOf(BaseException.class)
                     .hasFieldOrPropertyWithValue("errorCode", ErrorStatus.INVALID_NICKNAME_FORMAT);
         }
@@ -265,7 +265,7 @@ class MemberControllerTest {
 
             // when
             ApiResponse<MemberResponse> response = memberController.updateMyProfileImage(
-                    imageFile, testUserDetails);
+                    imageFile, testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -287,7 +287,7 @@ class MemberControllerTest {
 
             // when & then
             assertThatThrownBy(() -> memberController.updateMyProfileImage(
-                    invalidFile, testUserDetails))
+                    invalidFile, testMemberId))
                     .isInstanceOf(BaseException.class)
                     .hasFieldOrPropertyWithValue("errorCode", ErrorStatus.INVALID_FILE_FORMAT);
         }
@@ -310,7 +310,7 @@ class MemberControllerTest {
             // when
             ApiResponse<MemberUpgradeResponse> response = memberController.upgradeToGuide(
                     "테스트회사", true, "개발자", true,
-                    LocalDate.of(2022, 1, 1), null, pdfFile, testUserDetails);
+                    LocalDate.of(2022, 1, 1), null, pdfFile, testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -334,7 +334,7 @@ class MemberControllerTest {
             // when & then
             assertThatThrownBy(() -> memberController.upgradeToGuide(
                     "테스트회사", true, "개발자", true,
-                    LocalDate.of(2022, 1, 1), null, pdfFile, testUserDetails))
+                    LocalDate.of(2022, 1, 1), null, pdfFile, testMemberId))
                     .isInstanceOf(BaseException.class)
                     .hasFieldOrPropertyWithValue("errorCode", ErrorStatus.ALREADY_GUIDE);
         }
@@ -349,7 +349,7 @@ class MemberControllerTest {
             // when & then
             assertThatThrownBy(() -> memberController.upgradeToGuide(
                     "테스트회사", true, "개발자", true,
-                    LocalDate.of(2022, 1, 1), null, null, testUserDetails))
+                    LocalDate.of(2022, 1, 1), null, null, testMemberId))
                     .isInstanceOf(BaseException.class)
                     .hasFieldOrPropertyWithValue("errorCode", ErrorStatus.FILE_REQUIRED);
         }
@@ -367,7 +367,7 @@ class MemberControllerTest {
             given(memberService.getUpgradeInfo("testId")).willReturn(response);
 
             // when
-            ApiResponse<MemberUpgradeResponse> result = memberController.getUpgradeInfo(testUserDetails);
+            ApiResponse<MemberUpgradeResponse> result = memberController.getUpgradeInfo(testMemberId);
 
             // then
             assertThat(result.getResult().getCertificationPdfUrl()).contains("X-Goog-Signature");
@@ -381,7 +381,7 @@ class MemberControllerTest {
                     .willThrow(new BaseException(ErrorStatus.FORBIDDEN));
 
             // when & then
-            assertThatThrownBy(() -> memberController.getUpgradeInfo(testUserDetails))
+            assertThatThrownBy(() -> memberController.getUpgradeInfo(testMemberId))
                     .isInstanceOf(BaseException.class)
                     .hasFieldOrPropertyWithValue("errorCode", ErrorStatus.FORBIDDEN);
 
@@ -400,7 +400,7 @@ class MemberControllerTest {
             doNothing().when(memberService).deleteMember("testId");
 
             // when
-            ApiResponse<Void> response = memberController.deleteMember(testUserDetails);
+            ApiResponse<Void> response = memberController.deleteMember(testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -475,7 +475,7 @@ class MemberControllerTest {
 
             // when
             ApiResponse<MemberResponse> response = memberController.updateMyProfileInfo(
-                    "ab", null, null, testUserDetails);
+                    "ab", null, null, testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -494,7 +494,7 @@ class MemberControllerTest {
 
             // when
             ApiResponse<MemberResponse> response = memberController.updateMyProfileInfo(
-                    maxLengthNickname, null, null, testUserDetails);
+                    maxLengthNickname, null, null, testMemberId);
 
             // then
             assertThat(response).isNotNull();
@@ -513,7 +513,7 @@ class MemberControllerTest {
 
             // when & then
             assertThatThrownBy(() -> memberController.updateMyProfileInfo(
-                    tooLongNickname, null, null, testUserDetails))
+                    tooLongNickname, null, null, testMemberId))
                     .isInstanceOf(BaseException.class)
                     .hasFieldOrPropertyWithValue("errorCode", ErrorStatus.INVALID_NICKNAME_FORMAT);
         }
@@ -527,7 +527,7 @@ class MemberControllerTest {
 
             // when & then
             assertThatThrownBy(() -> memberController.updateMyProfileInfo(
-                    null, null, "invalid-email", testUserDetails))
+                    null, null, "invalid-email", testMemberId))
                     .isInstanceOf(BaseException.class)
                     .hasFieldOrPropertyWithValue("errorCode", ErrorStatus.INVALID_EMAIL_FORMAT);
         }
@@ -544,7 +544,7 @@ class MemberControllerTest {
 
             // when & then
             assertThatThrownBy(() -> memberController.updateMyProfileImage(
-                    largeFile, testUserDetails))
+                    largeFile, testMemberId))
                     .isInstanceOf(BaseException.class)
                     .hasFieldOrPropertyWithValue("errorCode", ErrorStatus.FILE_SIZE_EXCEEDED);
         }
