@@ -18,6 +18,12 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+    properties:
+      hibernate:
+        # 지연로딩된 연관을 건드릴 때 한 건씩이 아니라 최대 100건씩 묶어 읽는다.
+        # 목록 API 처럼 여러 엔티티의 같은 연관을 순회하는 경우 쿼리 수가 줄어든다.
+        # (가이드 목록 size=20 기준 요청당 89회 -> 51회, 실측)
+        default_batch_fetch_size: 100
   servlet:
     multipart:
       max-file-size: 10MB
