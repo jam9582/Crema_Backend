@@ -1234,16 +1234,18 @@ public class GuideServiceTest {
                 .guideJobField(guideJobField3)
                 .build();
 
-        // 페이지 객체 생성 (순서는 중요하지 않음, 서비스에서 재정렬됨)
-        Page<Guide> guidePage = new PageImpl<>(List.of(guide1, guide3));
+        // 정렬은 DB(리포지토리)가 담당하므로, 리포지토리는 이미 인기순으로
+        // 정렬된 순서(리뷰 많은 guide3 가 먼저)를 돌려준다.
+        // 서비스는 이 순서를 그대로 유지해야 한다.
+        Page<Guide> guidePage = new PageImpl<>(List.of(guide3, guide1));
 
         // Mock 설정
-        when(guideRepository.findBySearchConditions(jobNames, chatTopicNames, keyword, pageable))
+        when(guideRepository.findBySearchConditionsOrderByReviewCount(jobNames, chatTopicNames, keyword, pageable))
                 .thenReturn(guidePage);
 
         // 두 가이드의 통계를 id 목록 기반 일괄 집계 결과로 준다.
         // guide1: 리뷰 10개 / guide3: 리뷰 20개 -> 인기순이면 guide3 가 먼저 나와야 한다.
-        List<Long> guideIds = List.of(guide1.getId(), guide3.getId());
+        List<Long> guideIds = List.of(guide3.getId(), guide1.getId());
         when(reservationRepository.countByGuideIdsAndStatus(guideIds, Status.COMPLETED))
                 .thenReturn(List.of(new GuideCompletedCount(guide1.getId(), 5L),
                                     new GuideCompletedCount(guide3.getId(), 15L)));
@@ -1273,8 +1275,10 @@ public class GuideServiceTest {
         assertEquals(1L, second.getGuideId());
         assertEquals(10L, second.getStats().getTotalReviews());
 
-        // 메서드 호출 검증
-        verify(guideRepository).findBySearchConditions(jobNames, chatTopicNames, keyword, pageable);
+        // 메서드 호출 검증: 인기순은 전용(DB 정렬) 메서드를 써야 한다.
+        // unpaged 전체 조회 메서드는 더 이상 호출되지 않아야 한다.
+        verify(guideRepository).findBySearchConditionsOrderByReviewCount(jobNames, chatTopicNames, keyword, pageable);
+        verify(guideRepository, never()).findBySearchConditions(any(), any(), any(), any());
     }
 
 }

@@ -357,9 +357,11 @@ public class GuideService {
         jobNames = (jobNames != null && jobNames.isEmpty()) ? null : jobNames;
         chatTopicNames = (chatTopicNames != null && chatTopicNames.isEmpty()) ? null : chatTopicNames;
 
-        // 1. popular는 전체 데이터 조회 (unpaged), latest는 DB에서 페이징
+        // 1. 정렬 기준에 관계없이 DB 에서 정렬·페이징한다.
+        //    이전에는 popular 일 때 unpaged 로 조건에 맞는 가이드를 전부 읽어와
+        //    자바에서 정렬한 뒤 잘라 썼다. 20명을 응답하려고 9천 명을 읽었다.
         Page<Guide> guides = isPopular
-                ? guideRepository.findBySearchConditions(jobNames, chatTopicNames, keyword, Pageable.unpaged())
+                ? guideRepository.findBySearchConditionsOrderByReviewCount(jobNames, chatTopicNames, keyword, pageable)
                 : guideRepository.findBySearchConditions(jobNames, chatTopicNames, keyword, pageable);
 
         // 2. 통계는 가이드별로 조회하지 않고 페이지 전체를 한 번에 집계한다.
@@ -392,28 +394,10 @@ public class GuideService {
                 })
                 .toList();
 
-        // 4. popular일 경우 전체 정렬 후 다시 페이징
-        if (isPopular) {
-            dtoList = dtoList.stream()
-                    .sorted(Comparator.comparing(
-                            (GuideListResponseDTO dto) -> dto.getStats().getTotalReviews()
-                    ).reversed())
-                    .toList();
-
-            // pageable이 unpaged일 수 있으므로 방어적으로 처리
-            int page = pageable.isPaged() ? pageable.getPageNumber() : 0;
-            int size = pageable.isPaged() ? pageable.getPageSize() : 20; // 기본값 20
-
-            int start = page * size;
-            int end = Math.min(start + size, dtoList.size());
-            List<GuideListResponseDTO> pagedList = dtoList.subList(start, end);
-
-            Pageable pageRequest = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "modifiedAt"));
-
-            return new PageImpl<>(pagedList, pageRequest, dtoList.size());
-        }
-
-        // 5. latest는 DB 페이징 그대로 반환
+        // 4. 정렬·페이징이 이미 DB 에서 끝났으므로 그대로 감싸 반환한다.
+        //    부수 효과: 예전 popular 경로는 범위를 넘는 페이지를 요청하면
+        //    subList 인덱스 초과로 500 이 났다(latest 는 빈 목록 200).
+        //    DB 페이징으로 바뀌면서 두 정렬이 같은 동작(빈 목록 200)을 한다.
         return new PageImpl<>(dtoList, pageable, guides.getTotalElements());
     }
 
