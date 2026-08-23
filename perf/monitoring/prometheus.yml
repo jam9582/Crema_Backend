@@ -1,0 +1,15 @@
+# Crema 성능 측정 전용 Prometheus 설정
+# Crema 앱의 actuator 관리 포트(9090)를 스크랩한다.
+# Prometheus 자신은 9091 에서 뜬다 (docker-compose.yml 참조).
+global:
+  scrape_interval: 2s        # 부하 테스트 구간을 촘촘히 보기 위해 2초
+  evaluation_interval: 2s
+
+scrape_configs:
+  - job_name: 'crema-backend'
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      # macOS Docker -> 호스트의 Spring Boot 관리 포트
+      - targets: ['host.docker.internal:9090']
+        labels:
+          instance: 'crema-local'

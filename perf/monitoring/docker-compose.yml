@@ -1,0 +1,30 @@
+# Crema 성능 측정 전용 모니터링 스택
+#   기동: docker compose -f perf/monitoring/docker-compose.yml up -d
+#   종료: docker compose -f perf/monitoring/docker-compose.yml down
+#
+# 포트 배정 (다른 프로젝트와 충돌 회피)
+#   9090 -> Crema 앱 actuator (컨테이너 아님, 호스트 JVM)
+#   9091 -> Prometheus
+#   3001 -> Grafana
+services:
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: crema-prometheus
+    ports:
+      - "9091:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  grafana:
+    image: grafana/grafana:11.1.0
+    container_name: crema-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Admin
+    depends_on:
+      - prometheus

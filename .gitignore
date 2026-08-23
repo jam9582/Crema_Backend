@@ -48,3 +48,10 @@ out/
 ### Monitoring ###
 /influxdb-data
 !local-monitoring.yml
+### Performance 작업 (perf/) ###
+# .gitignore 39행의 *.yml 규칙 예외 - 성능 측정용 설정은 커밋해야 재현 가능
+!perf/monitoring/*.yml
+# 측정 산출물(원본 로그/결과)은 커밋하지 않음 - 스크립트만 커밋
+perf/results/
+# 측정용 jar 스냅샷(수백 MB)은 커밋하지 않는다
+perf/jars/
