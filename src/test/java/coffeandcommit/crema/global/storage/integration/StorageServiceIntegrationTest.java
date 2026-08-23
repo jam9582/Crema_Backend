@@ -12,11 +12,13 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.mock.web.MockMultipartFile;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import java.util.Base64;
 
 @SpringBootTest
+@TestPropertySource(properties = "spring.sql.init.mode=never") // init.sql 이 로컬 DB 를 TRUNCATE 하는 것을 막는다
 public class StorageServiceIntegrationTest {
 
     @Autowired
