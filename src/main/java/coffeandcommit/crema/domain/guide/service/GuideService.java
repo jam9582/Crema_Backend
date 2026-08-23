@@ -7,8 +7,11 @@ import coffeandcommit.crema.domain.guide.entity.*;
 import coffeandcommit.crema.domain.guide.repository.*;
 import coffeandcommit.crema.domain.reservation.entity.Reservation;
 import coffeandcommit.crema.domain.reservation.enums.Status;
+import coffeandcommit.crema.domain.reservation.repository.GuideCompletedCount;
 import coffeandcommit.crema.domain.reservation.repository.ReservationRepository;
 import coffeandcommit.crema.domain.review.entity.Review;
+import coffeandcommit.crema.domain.review.repository.GuideReviewStats;
+import coffeandcommit.crema.domain.review.repository.GuideThumbsUpCount;
 import coffeandcommit.crema.domain.review.repository.ReviewExperienceRepository;
 import coffeandcommit.crema.domain.review.repository.ReviewRepository;
 import coffeandcommit.crema.domain.guide.enums.TimeType;
@@ -21,6 +24,7 @@ import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -358,7 +362,12 @@ public class GuideService {
                 ? guideRepository.findBySearchConditions(jobNames, chatTopicNames, keyword, Pageable.unpaged())
                 : guideRepository.findBySearchConditions(jobNames, chatTopicNames, keyword, pageable);
 
-        // 2. DTO 변환
+        // 2. 통계는 가이드별로 조회하지 않고 페이지 전체를 한 번에 집계한다.
+        //    기존: 가이드 1명당 4회(완료 예약수 / 평균별점 / 리뷰수 / 따봉수) -> size 20 이면 80회
+        //    변경: 대상 가이드 id 를 모아 3회로 고정 (예약 1 + 리뷰 1 + 따봉 1)
+        Map<Long, GuideListStats> statsByGuideId = loadStatsByGuideId(guides.getContent());
+
+        // 3. DTO 변환
         List<GuideListResponseDTO> dtoList = guides.stream()
                 .map(guide -> {
                     GuideJobFieldResponseDTO jobField = GuideJobFieldResponseDTO.from(guide.getGuideJobField());
@@ -367,15 +376,10 @@ public class GuideService {
                             .map(tag -> GuideHashTagResponseDTO.from(tag, guide.getId()))
                             .toList();
 
-                    Long totalCoffeeChats = reservationRepository.countByGuideAndStatus(guide, Status.COMPLETED);
-                    Double averageStar = Optional.ofNullable(reviewRepository.calculateAverageStarByGuide(guide))
-                            .map(bd -> bd.setScale(1, RoundingMode.HALF_UP).doubleValue())
-                            .orElse(0.0);
-                    Long totalReviews = reviewRepository.countByGuide(guide);
-                    Long thumbsUpCount = reviewExperienceRepository.countThumbsUpByGuide(guide);
+                    GuideListStats s = statsByGuideId.getOrDefault(guide.getId(), GuideListStats.EMPTY);
 
                     CoffeeChatStatsResponseDTO stats = CoffeeChatStatsResponseDTO.from(
-                            totalCoffeeChats, averageStar, totalReviews, thumbsUpCount
+                            s.totalCoffeeChats(), s.averageStar(), s.totalReviews(), s.thumbsUpCount()
                     );
 
                     return GuideListResponseDTO.from(
@@ -388,7 +392,7 @@ public class GuideService {
                 })
                 .toList();
 
-        // 3. popular일 경우 전체 정렬 후 다시 페이징
+        // 4. popular일 경우 전체 정렬 후 다시 페이징
         if (isPopular) {
             dtoList = dtoList.stream()
                     .sorted(Comparator.comparing(
@@ -409,7 +413,71 @@ public class GuideService {
             return new PageImpl<>(pagedList, pageRequest, dtoList.size());
         }
 
-        // 4. latest는 DB 페이징 그대로 반환
+        // 5. latest는 DB 페이징 그대로 반환
         return new PageImpl<>(dtoList, pageable, guides.getTotalElements());
+    }
+
+    /**
+     * 목록에 실린 가이드들의 통계를 3번의 집계 쿼리로 한 번에 읽어온다.
+     *
+     * 왜 3번인가 - 하나로 합치지 않은 이유:
+     *   예약 / 리뷰 / 리뷰경험은 서로 다른 1:N 갈래다. 한 쿼리에서 조인하면
+     *   행이 곱해져(카티전) COUNT 와 AVG 가 전부 부풀어 오른다.
+     *   집계 기준 테이블별로 나눠 각각 GROUP BY 하는 것이 정확하고,
+     *   가이드 수와 무관하게 3회로 고정되므로 N+1 도 사라진다.
+     *
+     * GROUP BY 결과에는 데이터가 0건인 가이드가 빠져 있으므로
+     * 조회되지 않은 가이드는 {@link GuideListStats#EMPTY} 로 채운다.
+     * (기존 동작: 예약/리뷰/따봉 0, 평균별점 null -> 0.0)
+     */
+    private Map<Long, GuideListStats> loadStatsByGuideId(List<Guide> guides) {
+        if (guides == null || guides.isEmpty()) {
+            return Map.of();
+        }
+
+        List<Long> guideIds = guides.stream().map(Guide::getId).toList();
+
+        Map<Long, Long> completedByGuide = reservationRepository
+                .countByGuideIdsAndStatus(guideIds, Status.COMPLETED).stream()
+                .collect(Collectors.toMap(GuideCompletedCount::guideId, GuideCompletedCount::count));
+
+        Map<Long, GuideReviewStats> reviewByGuide = reviewRepository
+                .findReviewStatsByGuideIds(guideIds).stream()
+                .collect(Collectors.toMap(GuideReviewStats::guideId, r -> r));
+
+        Map<Long, Long> thumbsUpByGuide = reviewExperienceRepository
+                .countThumbsUpByGuideIds(guideIds).stream()
+                .collect(Collectors.toMap(GuideThumbsUpCount::guideId, GuideThumbsUpCount::count));
+
+        Map<Long, GuideListStats> result = new HashMap<>();
+        for (Long guideId : guideIds) {
+            GuideReviewStats review = reviewByGuide.get(guideId);
+
+            // 반올림 규칙은 기존 코드와 동일하게 유지 (소수 1자리, HALF_UP, null 이면 0.0)
+            // BigDecimal.valueOf(double) 을 쓰는 이유: new BigDecimal(double) 은 이진 표현
+            // 오차를 그대로 끌고 오지만, valueOf 는 Double.toString 의 최단 십진 표기를
+            // 사용해 DB 가 계산한 값(예: 3.045)을 그대로 복원한다. 반올림은 여기서 한 번만.
+            Double averageStar = (review == null)
+                    ? 0.0
+                    : Optional.ofNullable(review.averageStar())
+                            .map(avg -> BigDecimal.valueOf(avg)
+                                    .setScale(1, RoundingMode.HALF_UP)
+                                    .doubleValue())
+                            .orElse(0.0);
+
+            result.put(guideId, new GuideListStats(
+                    completedByGuide.getOrDefault(guideId, 0L),
+                    averageStar,
+                    review == null ? 0L : review.reviewCount(),
+                    thumbsUpByGuide.getOrDefault(guideId, 0L)
+            ));
+        }
+        return result;
+    }
+
+    /** 목록 응답에 실을 가이드 1명분 통계. */
+    private record GuideListStats(Long totalCoffeeChats, Double averageStar,
+                                  Long totalReviews, Long thumbsUpCount) {
+        static final GuideListStats EMPTY = new GuideListStats(0L, 0.0, 0L, 0L);
     }
 }

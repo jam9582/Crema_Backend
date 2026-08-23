@@ -21,7 +21,10 @@ import coffeandcommit.crema.domain.guide.repository.GuideRepository;
 import coffeandcommit.crema.domain.guide.repository.GuideScheduleRepository;
 import coffeandcommit.crema.domain.guide.repository.HashTagRepository;
 import coffeandcommit.crema.domain.reservation.enums.Status;
+import coffeandcommit.crema.domain.reservation.repository.GuideCompletedCount;
 import coffeandcommit.crema.domain.reservation.repository.ReservationRepository;
+import coffeandcommit.crema.domain.review.repository.GuideReviewStats;
+import coffeandcommit.crema.domain.review.repository.GuideThumbsUpCount;
 import coffeandcommit.crema.domain.review.repository.ReviewExperienceRepository;
 import coffeandcommit.crema.domain.review.repository.ReviewRepository;
 import coffeandcommit.crema.domain.member.entity.Member;
@@ -1088,10 +1091,15 @@ public class GuideServiceTest {
         // Mock 설정
         when(guideRepository.findBySearchConditions(jobNames, chatTopicNames, keyword, pageable))
                 .thenReturn(guidePage);
-        when(reservationRepository.countByGuideAndStatus(guide1, Status.COMPLETED)).thenReturn(5L);
-        when(reviewRepository.calculateAverageStarByGuide(guide1)).thenReturn(java.math.BigDecimal.valueOf(4.5));
-        when(reviewRepository.countByGuide(guide1)).thenReturn(10L);
-        when(reviewExperienceRepository.countThumbsUpByGuide(guide1)).thenReturn(7L);
+        // 통계 조회가 가이드별 개별 호출에서 id 목록 일괄 집계로 바뀌었다.
+        // 기대하는 응답 값(5 / 4.5 / 10 / 7)은 그대로이며, 아래 검증부도 손대지 않았다.
+        List<Long> guideIds = List.of(guide1.getId());
+        when(reservationRepository.countByGuideIdsAndStatus(guideIds, Status.COMPLETED))
+                .thenReturn(List.of(new GuideCompletedCount(guide1.getId(), 5L)));
+        when(reviewRepository.findReviewStatsByGuideIds(guideIds))
+                .thenReturn(List.of(new GuideReviewStats(guide1.getId(), 10L, 4.5)));
+        when(reviewExperienceRepository.countThumbsUpByGuideIds(guideIds))
+                .thenReturn(List.of(new GuideThumbsUpCount(guide1.getId(), 7L)));
 
         // 테스트 실행
         Page<GuideListResponseDTO> result = guideService.getGuides(jobNames, chatTopicNames, keyword, pageable, loginMemberId, sort);
@@ -1115,10 +1123,9 @@ public class GuideServiceTest {
 
         // 메서드 호출 검증
         verify(guideRepository).findBySearchConditions(jobNames, chatTopicNames, keyword, pageable);
-        verify(reservationRepository).countByGuideAndStatus(guide1, Status.COMPLETED);
-        verify(reviewRepository).calculateAverageStarByGuide(guide1);
-        verify(reviewRepository).countByGuide(guide1);
-        verify(reviewExperienceRepository).countThumbsUpByGuide(guide1);
+        verify(reservationRepository).countByGuideIdsAndStatus(guideIds, Status.COMPLETED);
+        verify(reviewRepository).findReviewStatsByGuideIds(guideIds);
+        verify(reviewExperienceRepository).countThumbsUpByGuideIds(guideIds);
     }
 
     @Test
@@ -1150,6 +1157,42 @@ public class GuideServiceTest {
         // 메서드 호출 검증
         verify(guideRepository).findBySearchConditions(jobNames, chatTopicNames, keyword, pageable);
         verifyNoInteractions(reservationRepository, reviewRepository, reviewExperienceRepository);
+    }
+
+    @Test
+    @DisplayName("가이드 목록 조회 - 평균 별점은 소수 1자리에서 한 번만 반올림한다")
+    void getGuides_AverageStarRoundedOnlyOnce() {
+        // 회귀 방지용 테스트.
+        // 집계를 일괄 쿼리로 바꾸면서 AVG 결과를 BigDecimal 로 캐스팅했더니
+        // 소수 2자리로 먼저 반올림된 뒤(3.045 -> 3.05) 다시 1자리로 반올림되어
+        // 3.0 이어야 할 값이 3.1 로 나갔다. 경계값을 고정해 재발을 막는다.
+        Pageable pageable = Pageable.unpaged();
+
+        guide1 = guide1.toBuilder()
+                .guideJobField(guideJobField)
+                .hashTags(List.of(hashTag1, hashTag2))
+                .build();
+        guideJobField = guideJobField.toBuilder().guide(guide1).build();
+
+        Page<Guide> guidePage = new PageImpl<>(List.of(guide1));
+        List<Long> guideIds = List.of(guide1.getId());
+
+        when(guideRepository.findBySearchConditions(null, null, null, pageable)).thenReturn(guidePage);
+        when(reservationRepository.countByGuideIdsAndStatus(guideIds, Status.COMPLETED))
+                .thenReturn(List.of());
+        when(reviewRepository.findReviewStatsByGuideIds(guideIds))
+                .thenReturn(List.of(new GuideReviewStats(guide1.getId(), 100L, 3.045)));
+        when(reviewExperienceRepository.countThumbsUpByGuideIds(guideIds))
+                .thenReturn(List.of());
+
+        Page<GuideListResponseDTO> result =
+                guideService.getGuides(null, null, null, pageable, "member1", "latest");
+
+        // 3.045 는 소수 1자리 HALF_UP 에서 3.0 이다 (3.1 이 나오면 이중 반올림)
+        assertEquals(3.0, result.getContent().get(0).getStats().getAverageStar());
+        // 집계 결과에 없는 가이드는 0 으로 채워져야 한다
+        assertEquals(0L, result.getContent().get(0).getStats().getTotalCoffeeChats());
+        assertEquals(0L, result.getContent().get(0).getStats().getThumbsUpCount());
     }
 
     @Test
@@ -1198,17 +1241,18 @@ public class GuideServiceTest {
         when(guideRepository.findBySearchConditions(jobNames, chatTopicNames, keyword, pageable))
                 .thenReturn(guidePage);
 
-        // guide1 설정
-        when(reservationRepository.countByGuideAndStatus(guide1, Status.COMPLETED)).thenReturn(5L);
-        when(reviewRepository.calculateAverageStarByGuide(guide1)).thenReturn(java.math.BigDecimal.valueOf(4.5));
-        when(reviewRepository.countByGuide(guide1)).thenReturn(10L); // 리뷰 10개
-        when(reviewExperienceRepository.countThumbsUpByGuide(guide1)).thenReturn(7L);
-
-        // guide3 설정
-        when(reservationRepository.countByGuideAndStatus(guide3, Status.COMPLETED)).thenReturn(15L);
-        when(reviewRepository.calculateAverageStarByGuide(guide3)).thenReturn(java.math.BigDecimal.valueOf(4.8));
-        when(reviewRepository.countByGuide(guide3)).thenReturn(20L); // 리뷰 20개
-        when(reviewExperienceRepository.countThumbsUpByGuide(guide3)).thenReturn(12L);
+        // 두 가이드의 통계를 id 목록 기반 일괄 집계 결과로 준다.
+        // guide1: 리뷰 10개 / guide3: 리뷰 20개 -> 인기순이면 guide3 가 먼저 나와야 한다.
+        List<Long> guideIds = List.of(guide1.getId(), guide3.getId());
+        when(reservationRepository.countByGuideIdsAndStatus(guideIds, Status.COMPLETED))
+                .thenReturn(List.of(new GuideCompletedCount(guide1.getId(), 5L),
+                                    new GuideCompletedCount(guide3.getId(), 15L)));
+        when(reviewRepository.findReviewStatsByGuideIds(guideIds))
+                .thenReturn(List.of(new GuideReviewStats(guide1.getId(), 10L, 4.5),
+                                    new GuideReviewStats(guide3.getId(), 20L, 4.8)));
+        when(reviewExperienceRepository.countThumbsUpByGuideIds(guideIds))
+                .thenReturn(List.of(new GuideThumbsUpCount(guide1.getId(), 7L),
+                                    new GuideThumbsUpCount(guide3.getId(), 12L)));
 
         // 테스트 실행
         Page<GuideListResponseDTO> result = guideService.getGuides(

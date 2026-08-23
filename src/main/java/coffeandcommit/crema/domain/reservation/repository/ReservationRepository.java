@@ -71,6 +71,27 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long>,
     Long countByGuideAndStatus(Guide guide, Status status);
 
     /**
+     * 여러 가이드의 특정 상태 예약 수를 한 번에 집계한다.
+     *
+     * 목록 조회에서 가이드마다 countByGuideAndStatus 를 부르면
+     * 페이지 크기만큼 쿼리가 생긴다(N+1). 페이지에 실린 가이드 id 를 모아
+     * IN + GROUP BY 로 1회에 끝낸다.
+     *
+     * 주의: GROUP BY 라서 해당 상태의 예약이 0건인 가이드는 결과에 아예 없다.
+     *      호출부에서 0 으로 채워야 한다.
+     */
+    @Query("""
+            SELECT new coffeandcommit.crema.domain.reservation.repository.GuideCompletedCount(
+                       r.guide.id, COUNT(r))
+            FROM Reservation r
+            WHERE r.guide.id IN :guideIds
+              AND r.status = :status
+            GROUP BY r.guide.id
+    """)
+    List<GuideCompletedCount> countByGuideIdsAndStatus(@Param("guideIds") Collection<Long> guideIds,
+                                                       @Param("status") Status status);
+
+    /**
      * 멤버의 모든 예약 조회 (필요한 연관 엔티티들 fetch join)
      * MemberCoffeeChatResponse에서 사용하는 모든 연관관계 포함
      */
