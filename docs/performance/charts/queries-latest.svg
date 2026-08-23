@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="276" viewBox="0 0 720 276" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif">
+<style>.t{font-size:15px;font-weight:600;fill:#111}.s{font-size:11px;fill:#666}.l{font-size:12px;fill:#333}.v{font-size:12px;font-weight:600;fill:#111}@media (prefers-color-scheme:dark){.t{fill:#f0f0f0}.s{fill:#aaa}.l{fill:#ddd}.v{fill:#fff}}</style>
+<text x="12" y="24" class="t">요청당 MySQL 쿼리 수 — GET /api/guides?sort=latest&amp;size=20</text>
+<text x="12" y="42" class="s">낮을수록 좋음 · MySQL Com_select 카운터 실측 · 가이드 9,005명 / 리뷰 20만 건</text>
+<text x="200" y="76.4" class="l" text-anchor="end">원본</text>
+<rect x="210" y="56" width="380.0" height="30" rx="4" fill="#d1495b"/>
+<text x="598.0" y="76.4" class="v">166</text>
+<text x="200" y="120.4" class="l" text-anchor="end">① 통계 집계 일괄화</text>
+<rect x="210" y="100" width="203.7" height="30" rx="4" fill="#6c8ebf"/>
+<text x="421.7" y="120.4" class="v">89.0</text>
+<text x="200" y="164.4" class="l" text-anchor="end">② + 인기순 DB 정렬</text>
+<rect x="210" y="144" width="203.7" height="30" rx="4" fill="#6c8ebf"/>
+<text x="421.7" y="164.4" class="v">89.0</text>
+<text x="200" y="208.4" class="l" text-anchor="end">③ + batch_fetch_size</text>
+<rect x="210" y="188" width="116.7" height="30" rx="4" fill="#2a9d8f"/>
+<text x="334.7" y="208.4" class="v">51.0</text>
+<text x="12" y="262" class="s">②는 인기순 경로만 바꾼 변경이라 최신순 쿼리 수는 그대로다</text>
+</svg>
